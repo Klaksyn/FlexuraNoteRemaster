@@ -25,7 +25,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     ui->tabWidget->setTabsClosable(true);
 
-    handleTabs = std::make_unique<HandleTabs>(ui->tabWidget);
+    handleTabs = std::make_unique<HandleTabs>(ui->tabWidget, &infoBar);
     fs = std::make_unique<FS>(this, handleTabs.get(), ui->plainTextEdit, &infoBar);
     text = std::make_unique<Text>(ui->plainTextEdit);
 
@@ -87,7 +87,8 @@ void MainWindow::on_actionClose_the_window_triggered() {
 }
 
 void MainWindow::onTabChanged(int indexTab) {
-    ui->pathLabel->setText(infoBar.getPath(indexTab));
+    infoBar.setCurrentTab(indexTab);
+    ui->pathLabel->setText(infoBar.getCurrentTabPath());
 }
 
 void MainWindow::onTabMoved(int from, int to) {
@@ -117,6 +118,7 @@ void MainWindow::on_actionNewFileIcon_triggered() {
 
 void MainWindow::on_actionOpen_triggered() {
     fs->openFile();
+    ui->pathLabel->setText(infoBar.getCurrentTabPath());
 }
 void MainWindow::on_actionOpenFileIcon_triggered() {
     on_actionOpen_triggered();
@@ -132,7 +134,7 @@ void MainWindow::on_actionSaveFileIcon_triggered() {
 
 void MainWindow::on_actionSave_as_triggered() {
     fs->saveAsFile();
-    ui->pathLabel->setText(infoBar.getPath(handleTabs->getIndexCurrentTab()));
+    ui->pathLabel->setText(infoBar.getCurrentTabPath());
 }
 void MainWindow::on_actionSaveAsFileIcon_triggered() {
     on_actionSave_as_triggered();
@@ -154,7 +156,7 @@ void MainWindow::on_actionPaste_triggered() {
     text->paste();
 }
 void MainWindow::on_actionPasteTextIcon_triggered() {
-    on_actionPasteTextIcon_triggered();
+    on_actionPaste_triggered();
 }
 
 

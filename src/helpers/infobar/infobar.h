@@ -4,7 +4,7 @@
 #include <QMap>
 
 struct TabInfo {
-    QString path;
+    QString path = "none";
     QString notification = "none";
     QString encoding = "none";
 
@@ -19,10 +19,15 @@ struct TabInfo {
 class InfoBar
 {
 public:
+    void setCurrentTab(int indexTab);
+    int getCurrentIndexTab() const;
+
     void changeIndexTab(int from, int to);
 
     void setPath(const QString& path, int indexTab);
     QString getPath(int indexTab);
+    QString getCurrentTabPath();
+    void clearPath(int indexTab);
 
     void setNotification(const QString& notif, int indexTab);
     QString getNotification(int indexTab);
@@ -48,9 +53,8 @@ public:
     void setZoom(int zoom, int indexTab);
     int getZoom(int indexTab);
 
-    void removeTab(int indexTab);
-
 private:
     QMap<int, TabInfo> tabsData;
+    int currentIndex = -1;
 };
 

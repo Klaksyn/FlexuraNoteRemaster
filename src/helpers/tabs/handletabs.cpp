@@ -3,7 +3,7 @@
 #include <QVBoxLayout>
 #include <QPlainTextEdit>
 
-HandleTabs::HandleTabs(QTabWidget* tabWidget) : m_tabWidget(tabWidget) {
+HandleTabs::HandleTabs(QTabWidget* tabWidget, InfoBar* infoBar) : m_tabWidget(tabWidget), m_infoBar(infoBar) {
 }
 
 //==========================================================
@@ -23,7 +23,7 @@ void HandleTabs::addNewTab(const QString& nameFile,
                            const QString &text) {
 
     if (nameFile.isEmpty()) {
-        // here alert (idk why)
+        // here must be alert (idk why)
         return;
     }
 
@@ -37,6 +37,7 @@ void HandleTabs::addNewTab(const QString& nameFile,
 
     m_tabWidget->addTab(newTab, nameFile);
     m_tabWidget->setCurrentWidget(newTab);
+
 }
 
 //==========================================================
@@ -54,12 +55,12 @@ void HandleTabs::setNameTab(const int &index, const QString &name) {
 //                          Close
 //==========================================================
 void HandleTabs::closeTab(const int& index) {
-    if (index < 0 || index >= m_tabWidget->count()) {
-        // here alert
+    if (index < 0 || index >= m_tabWidget->count())
         return;
-    }
 
     QWidget* tabWidget = m_tabWidget->widget(index);
+
+    m_infoBar->clearPath(index);
     m_tabWidget->removeTab(index);
 
     if (tabWidget)

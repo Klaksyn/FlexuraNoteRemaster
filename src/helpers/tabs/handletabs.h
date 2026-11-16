@@ -3,10 +3,13 @@
 #include <QString>
 #include <QTabWidget>
 
+#include "../infobar/infobar.h"
+#include "../log/log.h"
+
 class HandleTabs
 {
 public:
-    HandleTabs(QTabWidget* tabWidget);
+    HandleTabs(QTabWidget* tabWidget, InfoBar* infoBar);
 
     int getIndexCurrentTab();
 
@@ -20,4 +23,5 @@ public:
 
 private:
     QTabWidget* m_tabWidget;
+    InfoBar* m_infoBar;
 };
