@@ -20,6 +20,8 @@ public:
     void selectAll();
     void deleteAll();
 
+    bool isLastLine();
+
 private:
     bool isPlainTextEditSet();
 

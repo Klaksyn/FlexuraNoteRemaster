@@ -6,6 +6,7 @@
 #include <QKeySequence>
 #include <QStatusBar>
 #include <QTabBar>
+#include <QRegularExpression>
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
@@ -37,6 +38,11 @@ MainWindow::MainWindow(QWidget *parent)
     // Checking the movement of tabs
     connect(ui->tabWidget->tabBar(), &QTabBar::tabMoved, this, &MainWindow::onTabMoved);
 
+    // search
+    connect(ui->lineEditSearch, &QLineEdit::returnPressed, ui->btnFindSearch, &QPushButton::click);
+    connect(ui->lineEditSearch, &QLineEdit::textChanged, this, &MainWindow::highlighAllFoundText);
+    connect(ui->plainTextEdit, &QPlainTextEdit::textChanged, this, &MainWindow::highlighAllFoundText);
+
     // setting find / replace text edit
     ui->searchWidget->hide();
     ui->replaceWidget->hide();
@@ -47,6 +53,23 @@ MainWindow::MainWindow(QWidget *parent)
 
     // setting status bar
     ui->statusBar->addPermanentWidget(ui->pathLabel, 1);
+
+    //-----------------------------------------------------------
+    // search menu
+    //-----------------------------------------------------------
+    searchMenu = new QMenu(this);
+
+    caseSensitiveAct = searchMenu->addAction("Case sensitive");
+    caseSensitiveAct->setCheckable(true);
+
+    wholeWordsAct = searchMenu->addAction("Only whole words");
+    wholeWordsAct->setCheckable(true);
+
+    regexAct = searchMenu->addAction("Use regular expression");
+    regexAct->setCheckable(true);
+    //-----------------------------------------------------------
+
+    ui->btnSettingSearch->setMenu(searchMenu);
 
     // hotkey managment
     // in dev
@@ -201,7 +224,7 @@ void MainWindow::on_actionDelete_all_triggered() {
 void MainWindow::on_actionFind_triggered()
 {
     if (ui->searchWidget->isHidden()) {
-        ui->plainTextEditSearch->setFocus();
+        ui->lineEditSearch->setFocus();
         ui->searchWidget->show();
         ui->replaceWidget->hide();
         return;
@@ -215,12 +238,105 @@ void MainWindow::on_actionFindIcon_triggered()
     on_actionFind_triggered();
 }
 
-
-
-void MainWindow::on_pushButton_clicked()
+// Find
+void MainWindow::on_btnFindSearch_clicked()
 {
+    QTextCursor cursor = ui->plainTextEdit->textCursor();
+
+    bool backward = text->isLastLine();
+
+    QString searchText = ui->lineEditSearch->text();
+    if (searchText.isEmpty()) return;
+
+
+    QTextDocument::FindFlags flags;
+    if (caseSensitiveAct->isChecked()) {
+        flags |= QTextDocument::FindCaseSensitively;
+    }
+    if (wholeWordsAct->isChecked()) {
+        flags |= QTextDocument::FindWholeWords;
+    }
+    if (backward) {
+        flags |= QTextDocument::FindBackward;
+    }
+
+    QTextCursor foundCursor;
+
+    if (regexAct->isChecked()) {
+        QRegularExpression regex(searchText);
+        if (!regex.isValid()) return; // Защита от некорректной регулярки
+        if (!caseSensitiveAct->isChecked()) {
+            regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
+        }
+        foundCursor = ui->plainTextEdit->document()->find(regex, cursor, flags);
+    } else {
+        foundCursor = ui->plainTextEdit->document()->find(searchText, cursor, flags);
+    }
+
+        // 2. Если дошли до конца (или начала) и не нашли — зацикливаем поиск
+        if (foundCursor.isNull()) {
+            cursor.movePosition(backward ? QTextCursor::End : QTextCursor::Start);
+            if (regexAct->isChecked()) {
+                QRegularExpression regex(searchText);
+                if (!caseSensitiveAct->isChecked()) {
+                    regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
+                }
+                foundCursor = ui->plainTextEdit->document()->find(regex, cursor, flags);
+            } else {
+                foundCursor = ui->plainTextEdit->document()->find(searchText, cursor, flags);
+            }
+        }
+
+        // 3. Применяем найденный курсор к редактору, чтобы выделить текст и прокрутить к нему
+        if (!foundCursor.isNull()) {
+            ui->plainTextEdit->setTextCursor(foundCursor);
+        }
+
 
 }
+
+void MainWindow::highlighAllFoundText() {
+    QString searchText = ui->lineEditSearch->text();
+    QList<QTextEdit::ExtraSelection> extraSelection;
+
+    if (!searchText.isEmpty()) {
+        QTextCursor cursor(ui->plainTextEdit->document());
+        QTextCharFormat format;
+
+        format.setBackground(QColor(0, 120, 215, 80));
+        cursor.movePosition(QTextCursor::Start);
+
+        QTextDocument::FindFlags flags;
+        if (caseSensitiveAct->isChecked()) {
+            flags |= QTextDocument::FindCaseSensitively;
+        }
+        if (wholeWordsAct->isChecked()) {
+            flags |= QTextDocument::FindWholeWords;
+        }
+
+        while (true) {
+            if (regexAct->isChecked()) {
+                QRegularExpression regex(searchText);
+                if (!caseSensitiveAct->isChecked()) {
+                    regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
+                }
+                cursor = ui->plainTextEdit->document()->find(regex, cursor, flags);
+            } else {
+                cursor = ui->plainTextEdit->document()->find(searchText, cursor, flags);
+            }
+
+            if (cursor.isNull()) break;
+
+            QTextEdit::ExtraSelection selection;
+            selection.format = format;
+            selection.cursor = cursor;
+            extraSelection.append(selection);
+        }
+    }
+
+    ui->plainTextEdit->setExtraSelections(extraSelection);
+}
+
 
 //=========================================
 //                  Replace
@@ -236,6 +352,7 @@ void MainWindow::on_actionReplaceTextIcon_triggered()
     ui->searchWidget->hide();
     ui->replaceWidget->hide();
 }
+
 
 
 

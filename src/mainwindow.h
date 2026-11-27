@@ -6,6 +6,7 @@
 #include "helpers/infobar/infobar.h"
 
 #include <QMainWindow>
+#include <QMenu>
 #include <QEvent>
 #include <memory>
 
@@ -77,9 +78,9 @@ private slots:
 
     void on_actionFindIcon_triggered();
 
-    void on_pushButton_clicked();
-
     void on_actionReplaceTextIcon_triggered();
+
+    void on_btnFindSearch_clicked();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -91,6 +92,14 @@ private:
     std::unique_ptr<Text> text;
 
     InfoBar infoBar;
+
+    // search
+    void highlighAllFoundText();
+    // search menu
+    QMenu *searchMenu;
+    QAction *caseSensitiveAct;
+    QAction *wholeWordsAct;
+    QAction *regexAct;
 
 };
 

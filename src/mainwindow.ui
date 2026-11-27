@@ -64,29 +64,19 @@
             </widget>
            </item>
            <item>
-            <widget class="QPlainTextEdit" name="plainTextEditSearch">
-             <property name="maximumSize">
-              <size>
-               <width>16777215</width>
-               <height>25</height>
-              </size>
-             </property>
-             <property name="lineWrapMode">
-              <enum>QPlainTextEdit::NoWrap</enum>
-             </property>
-            </widget>
+            <widget class="QLineEdit" name="lineEditSearch"/>
            </item>
            <item>
-            <widget class="QPushButton" name="pushButton">
+            <widget class="QPushButton" name="btnFindSearch">
              <property name="text">
               <string>find</string>
              </property>
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="pushButton_4">
+            <widget class="QPushButton" name="btnSettingSearch">
              <property name="text">
-              <string>find all</string>
+              <string>setting</string>
              </property>
             </widget>
            </item>
@@ -126,14 +116,14 @@
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="pushButton_2">
+            <widget class="QPushButton" name="btnReplace">
              <property name="text">
               <string>replace</string>
              </property>
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="pushButton_3">
+            <widget class="QPushButton" name="btnReplaceEverything">
              <property name="text">
               <string>replace everything</string>
              </property>

@@ -59,3 +59,14 @@ void Text::deleteAll() {
     m_plainText->clear();
 }
 
+bool Text::isLastLine() {
+    if (!isPlainTextEditSet()) return false;
+
+    QTextCursor cursor = m_plainText->textCursor();
+
+    int currentLine = cursor.blockNumber();
+    int totalLines = m_plainText->document()->blockCount();
+
+    return currentLine == totalLines - 1;
+}
+
