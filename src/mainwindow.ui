@@ -71,9 +71,16 @@
         <widget class="QLineEdit" name="lineEditSearch"/>
        </item>
        <item>
-        <widget class="QPushButton" name="btnFindSearch">
+        <widget class="QPushButton" name="btnFindNextSearch">
          <property name="text">
-          <string>find</string>
+          <string>find next</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnFindPreviousSearch">
+         <property name="text">
+          <string>find previous</string>
          </property>
         </widget>
        </item>
@@ -203,6 +210,13 @@
      <addaction name="actionWhite"/>
      <addaction name="actionDark"/>
     </widget>
+    <widget class="QMenu" name="menuLanguage">
+     <property name="title">
+      <string>Language</string>
+     </property>
+     <addaction name="actionRU"/>
+     <addaction name="actionEN"/>
+    </widget>
     <addaction name="actionLine_break"/>
     <addaction name="actionAuto_save"/>
     <addaction name="actionTooldBar"/>
@@ -214,6 +228,7 @@
     <addaction name="separator"/>
     <addaction name="actionShow_html_code"/>
     <addaction name="separator"/>
+    <addaction name="menuLanguage"/>
    </widget>
    <widget class="QMenu" name="menuAbout">
     <property name="title">
@@ -917,6 +932,16 @@
    </property>
    <property name="text">
     <string>ToolsBar</string>
+   </property>
+  </action>
+  <action name="actionRU">
+   <property name="text">
+    <string>RU</string>
+   </property>
+  </action>
+  <action name="actionEN">
+   <property name="text">
+    <string>EN</string>
    </property>
   </action>
  </widget>

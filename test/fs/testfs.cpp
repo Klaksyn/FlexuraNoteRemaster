@@ -1,5 +1,5 @@
 #include "testfs.h"
 
-#include "../../src/helpers/fs/fs.h"
+#include "../../src/fs/fs.h"
 
 testFs::testFs() {}

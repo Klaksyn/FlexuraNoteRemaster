@@ -28,7 +28,6 @@ MainWindow::MainWindow(QWidget *parent)
 
     handleTabs = std::make_unique<HandleTabs>(ui->tabWidget, &infoBar);
     fs = std::make_unique<FS>(this, handleTabs.get(), ui->plainTextEdit, &infoBar);
-    text = std::make_unique<Text>(ui->plainTextEdit);
 
     Alerts::setDefaultParent(this);
 
@@ -37,11 +36,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->tabWidget, &QTabWidget::currentChanged, this, &MainWindow::onTabChanged);
     // Checking the movement of tabs
     connect(ui->tabWidget->tabBar(), &QTabBar::tabMoved, this, &MainWindow::onTabMoved);
-
-    // search
-    connect(ui->lineEditSearch, &QLineEdit::returnPressed, ui->btnFindSearch, &QPushButton::click);
-    connect(ui->lineEditSearch, &QLineEdit::textChanged, this, &MainWindow::highlighAllFoundText);
-    connect(ui->plainTextEdit, &QPlainTextEdit::textChanged, this, &MainWindow::highlighAllFoundText);
 
     // setting find / replace text edit
     ui->searchWidget->hide();
@@ -57,28 +51,58 @@ MainWindow::MainWindow(QWidget *parent)
     //-----------------------------------------------------------
     // search menu
     //-----------------------------------------------------------
-    searchMenu = new QMenu(this);
+    TextSearchContext searchCtx;
+    searchCtx.searchWidget = ui->searchWidget;
+    searchCtx.searchMenu = new QMenu(this);
+    searchCtx.lineEditSearch = ui->lineEditSearch;
+    searchCtx.editor = handleTabs->getCurrentEditor();
 
-    caseSensitiveAct = searchMenu->addAction("Case sensitive");
-    caseSensitiveAct->setCheckable(true);
+    searchCtx.caseSensitiveAct = searchCtx.searchMenu->addAction("Case sensitive");
+    searchCtx.caseSensitiveAct->setCheckable(true);
 
-    wholeWordsAct = searchMenu->addAction("Only whole words");
-    wholeWordsAct->setCheckable(true);
+    searchCtx.wholeWordsAct = searchCtx.searchMenu->addAction("Only whole words");
+    searchCtx.wholeWordsAct->setCheckable(true);
 
-    regexAct = searchMenu->addAction("Use regular expression");
-    regexAct->setCheckable(true);
+    searchCtx.regexAct = searchCtx.searchMenu->addAction("Use regular expression");
+    searchCtx.regexAct->setCheckable(true);
 
-    connect(caseSensitiveAct, &QAction::toggled, this, &MainWindow::highlighAllFoundText);
-    connect(wholeWordsAct, &QAction::toggled, this, &MainWindow::highlighAllFoundText);
-    connect(regexAct, &QAction::toggled, this, &MainWindow::highlighAllFoundText);
+    text = std::make_unique<Text>(ui->plainTextEdit, searchCtx);
+    auto highlightFoundTextSlot = [this]() { text->highlighAllFoundText(); };
+
+    connect(searchCtx.caseSensitiveAct, &QAction::toggled, this, highlightFoundTextSlot);
+    connect(searchCtx.wholeWordsAct, &QAction::toggled, this, highlightFoundTextSlot);
+    connect(searchCtx.regexAct, &QAction::toggled, this, highlightFoundTextSlot);
     //-----------------------------------------------------------
 
-    ui->btnSettingSearch->setMenu(searchMenu);
+    // search
+    connect(ui->lineEditSearch, &QLineEdit::returnPressed, ui->btnFindNextSearch, &QPushButton::click);
+    connect(ui->lineEditSearch, &QLineEdit::textChanged, this, highlightFoundTextSlot);
+    connect(ui->plainTextEdit, &QPlainTextEdit::textChanged, this, highlightFoundTextSlot);
+
+    ui->btnSettingSearch->setMenu(searchCtx.searchMenu);
     ui->plainTextEdit->installEventFilter(this);
+    ui->plainTextEdit->viewport()->installEventFilter(this);
     ui->lineEditSearch->installEventFilter(this);
 
     // hotkey managment
-    // in dev
+    //==================
+    // search & replace
+    //==================
+    QShortcut* exitFromSearch = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    connect(exitFromSearch, &QShortcut::activated, this, [this]() { ui->searchWidget->hide(); });
+    //==================
+    // zoom
+    //==================
+    QShortcut* zoomInShortCutOne = new QShortcut(QKeySequence::ZoomIn, this);
+    QShortcut* zoomInShortCutTwo = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Equal), this);
+    connect(zoomInShortCutOne, &QShortcut::activated, this, [this]() { text->zoomIn(2); });
+    connect(zoomInShortCutTwo, &QShortcut::activated, this, [this]() { text->zoomIn(2); });
+
+    QShortcut* zoomOutShortCut = new QShortcut(QKeySequence::ZoomOut, this);
+    connect(zoomOutShortCut, &QShortcut::activated, this, [this]() { text->zoomOut(2); });
+
+    QShortcut* zoomResetShortCut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_0), this);
+    connect(zoomResetShortCut, &QShortcut::activated, this, [this]() { text->zoomReset(); });
 }
 
 MainWindow::~MainWindow()
@@ -87,11 +111,30 @@ MainWindow::~MainWindow()
 }
 
 bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
+
+    // path
     if (watched == ui->pathLabel && event->type() == QEvent::MouseButtonPress) {
         QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
 
         if (mouseEvent->button() == Qt::LeftButton) {
             fs->openInFileExplorer(fs->getFullPath());
+            return true;
+        }
+    }
+
+    // zoom
+    QPlainTextEdit* editor = handleTabs->getCurrentEditor();
+    if (editor && watched == editor->viewport() && event->type() == QEvent::Wheel) {
+        QWheelEvent* wheelEvent = static_cast<QWheelEvent*>(event);
+
+        if (wheelEvent->modifiers() & Qt::ControlModifier) {
+            if (wheelEvent->angleDelta().y() > 0) {
+                text->zoomIn(1);
+            } else if (wheelEvent->angleDelta().y() < 0) {
+                text->zoomOut(1);
+            }
+
+            wheelEvent->accept();
             return true;
         }
     }
@@ -132,14 +175,24 @@ void MainWindow::onTabChanged(int indexTab) {
 
     QPlainTextEdit* editor = handleTabs->getCurrentEditor();
     if (!editor) return;
-    // protection against duplication during repeated switching
-    editor->installEventFilter(this);
-    connect(editor, &QPlainTextEdit::textChanged, this, &MainWindow::highlighAllFoundText);
+
+    text->setEditor(editor);
+
+    if (!editor->property("isSearchConnected").toBool()) {
+        editor->setProperty("isSearchConnected", true);
+        editor->installEventFilter(this);
+        editor->viewport()->installEventFilter(this);
+
+        connect(editor, &QPlainTextEdit::textChanged, this, [this]() {
+            text->highlighAllFoundText();
+        });
+
+    }
 
     if (ui->searchWidget->isVisible()) {
-        highlighAllFoundText();
+        text->highlighAllFoundText();
     } else {
-        clearExtraSelection();
+        text->clearExtraSelection();
     }
 }
 
@@ -261,7 +314,7 @@ void MainWindow::on_actionFind_triggered()
 
     ui->searchWidget->hide();
     ui->replaceWidget->hide();
-    clearExtraSelection();
+    text->clearExtraSelection();
 }
 void MainWindow::on_actionFindIcon_triggered()
 {
@@ -269,115 +322,14 @@ void MainWindow::on_actionFindIcon_triggered()
 }
 
 // Find
-void MainWindow::on_btnFindSearch_clicked()
+void MainWindow::on_btnFindNextSearch_clicked()
 {
-    QTextCursor cursor = ui->plainTextEdit->textCursor();
-
-    bool backward = text->isLastLine();
-
-    QString searchText = ui->lineEditSearch->text();
-    if (searchText.isEmpty()) return;
-
-
-    QTextDocument::FindFlags flags;
-    if (caseSensitiveAct->isChecked()) {
-        flags |= QTextDocument::FindCaseSensitively;
-    }
-    if (wholeWordsAct->isChecked()) {
-        flags |= QTextDocument::FindWholeWords;
-    }
-    if (backward) {
-        flags |= QTextDocument::FindBackward;
-    }
-
-    QTextCursor foundCursor;
-
-    if (regexAct->isChecked()) {
-        QRegularExpression regex(searchText);
-        if (!regex.isValid()) return;
-        if (!caseSensitiveAct->isChecked()) {
-            regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
-        }
-        foundCursor = ui->plainTextEdit->document()->find(regex, cursor, flags);
-    } else {
-        foundCursor = ui->plainTextEdit->document()->find(searchText, cursor, flags);
-    }
-
-    if (foundCursor.isNull()) {
-        cursor.movePosition(backward ? QTextCursor::End : QTextCursor::Start);
-        if (regexAct->isChecked()) {
-            QRegularExpression regex(searchText);
-            if (!caseSensitiveAct->isChecked()) {
-                regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
-            }
-            foundCursor = ui->plainTextEdit->document()->find(regex, cursor, flags);
-        } else {
-            foundCursor = ui->plainTextEdit->document()->find(searchText, cursor, flags);
-        }
-    }
-
-    if (!foundCursor.isNull()) {
-        ui->plainTextEdit->setTextCursor(foundCursor);
-    }
+    text->findNext();
 }
 
-void MainWindow::clearExtraSelection() {
-    if (QPlainTextEdit *editor = handleTabs->getCurrentEditor()) {
-        editor->setExtraSelections({});
-    }
-}
-
-void MainWindow::highlighAllFoundText() {
-    QPlainTextEdit* editor = handleTabs->getCurrentEditor();
-    if (!editor) return;
-
-    if (ui->searchWidget->isHidden()) {
-        if (!editor->extraSelections().isEmpty()) {
-            clearExtraSelection();
-        }
-        return;
-    }
-
-
-    QString searchText = ui->lineEditSearch->text();
-    QList<QTextEdit::ExtraSelection> extraSelection;
-
-    if (!searchText.isEmpty()) {
-        QTextCursor cursor(editor->document());
-        QTextCharFormat format;
-
-        format.setBackground(QColor(0, 120, 215, 80));
-        cursor.movePosition(QTextCursor::Start);
-
-        QTextDocument::FindFlags flags;
-        if (caseSensitiveAct->isChecked()) {
-            flags |= QTextDocument::FindCaseSensitively;
-        }
-        if (wholeWordsAct->isChecked()) {
-            flags |= QTextDocument::FindWholeWords;
-        }
-
-        while (true) {
-            if (regexAct->isChecked()) {
-                QRegularExpression regex(searchText);
-                if (!caseSensitiveAct->isChecked()) {
-                    regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
-                }
-                cursor = editor->document()->find(regex, cursor, flags);
-            } else {
-                cursor = editor->document()->find(searchText, cursor, flags);
-            }
-
-            if (cursor.isNull()) break;
-
-            QTextEdit::ExtraSelection selection;
-            selection.format = format;
-            selection.cursor = cursor;
-            extraSelection.append(selection);
-        }
-    }
-
-    editor->setExtraSelections(extraSelection);
+void MainWindow::on_btnFindPreviousSearch_clicked()
+{
+    text->findPrevious();
 }
 
 
@@ -398,4 +350,24 @@ void MainWindow::on_actionReplaceTextIcon_triggered()
 
 
 
+
+
+
+//=========================================
+//                  Zoom
+//=========================================
+void MainWindow::on_actionIncreseIcon_triggered()
+{
+    text->zoomIn(2);
+}
+
+void MainWindow::on_actionReduceIcon_triggered()
+{
+    text->zoomOut(2);
+}
+
+void MainWindow::on_actionZoom_reset_triggered()
+{
+    text->zoomReset();
+}
 
