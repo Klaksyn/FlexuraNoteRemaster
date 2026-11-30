@@ -72,3 +72,10 @@ void HandleTabs::closeCurrentTab() {
 
     closeTab(currentIndex);
 }
+
+QPlainTextEdit* HandleTabs::getCurrentEditor() {
+    QWidget* currentTab = m_tabWidget->currentWidget();
+    if (!currentTab) return nullptr;
+
+    return currentTab->findChild<QPlainTextEdit*>();
+}

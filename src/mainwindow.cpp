@@ -12,11 +12,11 @@
 #include "ui_mainwindow.h"
 #include "qfiledialog.h"
 
-#include "helpers/tabs/handletabs.h"
-#include "helpers/fs/fs.h"
-#include "helpers/fs/fileutils.h"
-#include "helpers/alerts/alerts.h"
-#include "helpers/log/log.h"
+#include "tabs/handletabs.h"
+#include "fs/fs.h"
+#include "fs/fileutils.h"
+#include "alerts/alerts.h"
+#include "log/log.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -67,9 +67,15 @@ MainWindow::MainWindow(QWidget *parent)
 
     regexAct = searchMenu->addAction("Use regular expression");
     regexAct->setCheckable(true);
+
+    connect(caseSensitiveAct, &QAction::toggled, this, &MainWindow::highlighAllFoundText);
+    connect(wholeWordsAct, &QAction::toggled, this, &MainWindow::highlighAllFoundText);
+    connect(regexAct, &QAction::toggled, this, &MainWindow::highlighAllFoundText);
     //-----------------------------------------------------------
 
     ui->btnSettingSearch->setMenu(searchMenu);
+    ui->plainTextEdit->installEventFilter(this);
+    ui->lineEditSearch->installEventFilter(this);
 
     // hotkey managment
     // in dev
@@ -88,6 +94,17 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
             fs->openInFileExplorer(fs->getFullPath());
             return true;
         }
+    }
+
+    return QMainWindow::eventFilter(watched, event);
+}
+
+bool MainWindow::keyPressEvent(QObject *watched, QKeyEvent *event) {
+    if ((watched == ui->lineEditSearch || watched == ui->plainTextEdit) && event->type() == QEvent::KeyPress) {
+        QKeyEvent *keyEvent = static_cast<QKeyEvent*>(event);
+
+
+        // for keys
     }
 
     return QMainWindow::eventFilter(watched, event);
@@ -112,6 +129,18 @@ void MainWindow::on_actionClose_the_window_triggered() {
 void MainWindow::onTabChanged(int indexTab) {
     infoBar.setCurrentTab(indexTab);
     ui->pathLabel->setText(infoBar.getCurrentTabPath());
+
+    QPlainTextEdit* editor = handleTabs->getCurrentEditor();
+    if (!editor) return;
+    // protection against duplication during repeated switching
+    editor->installEventFilter(this);
+    connect(editor, &QPlainTextEdit::textChanged, this, &MainWindow::highlighAllFoundText);
+
+    if (ui->searchWidget->isVisible()) {
+        highlighAllFoundText();
+    } else {
+        clearExtraSelection();
+    }
 }
 
 void MainWindow::onTabMoved(int from, int to) {
@@ -232,6 +261,7 @@ void MainWindow::on_actionFind_triggered()
 
     ui->searchWidget->hide();
     ui->replaceWidget->hide();
+    clearExtraSelection();
 }
 void MainWindow::on_actionFindIcon_triggered()
 {
@@ -264,7 +294,7 @@ void MainWindow::on_btnFindSearch_clicked()
 
     if (regexAct->isChecked()) {
         QRegularExpression regex(searchText);
-        if (!regex.isValid()) return; // Защита от некорректной регулярки
+        if (!regex.isValid()) return;
         if (!caseSensitiveAct->isChecked()) {
             regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
         }
@@ -273,34 +303,47 @@ void MainWindow::on_btnFindSearch_clicked()
         foundCursor = ui->plainTextEdit->document()->find(searchText, cursor, flags);
     }
 
-        // 2. Если дошли до конца (или начала) и не нашли — зацикливаем поиск
-        if (foundCursor.isNull()) {
-            cursor.movePosition(backward ? QTextCursor::End : QTextCursor::Start);
-            if (regexAct->isChecked()) {
-                QRegularExpression regex(searchText);
-                if (!caseSensitiveAct->isChecked()) {
-                    regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
-                }
-                foundCursor = ui->plainTextEdit->document()->find(regex, cursor, flags);
-            } else {
-                foundCursor = ui->plainTextEdit->document()->find(searchText, cursor, flags);
+    if (foundCursor.isNull()) {
+        cursor.movePosition(backward ? QTextCursor::End : QTextCursor::Start);
+        if (regexAct->isChecked()) {
+            QRegularExpression regex(searchText);
+            if (!caseSensitiveAct->isChecked()) {
+                regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
             }
+            foundCursor = ui->plainTextEdit->document()->find(regex, cursor, flags);
+        } else {
+            foundCursor = ui->plainTextEdit->document()->find(searchText, cursor, flags);
         }
+    }
 
-        // 3. Применяем найденный курсор к редактору, чтобы выделить текст и прокрутить к нему
-        if (!foundCursor.isNull()) {
-            ui->plainTextEdit->setTextCursor(foundCursor);
-        }
+    if (!foundCursor.isNull()) {
+        ui->plainTextEdit->setTextCursor(foundCursor);
+    }
+}
 
-
+void MainWindow::clearExtraSelection() {
+    if (QPlainTextEdit *editor = handleTabs->getCurrentEditor()) {
+        editor->setExtraSelections({});
+    }
 }
 
 void MainWindow::highlighAllFoundText() {
+    QPlainTextEdit* editor = handleTabs->getCurrentEditor();
+    if (!editor) return;
+
+    if (ui->searchWidget->isHidden()) {
+        if (!editor->extraSelections().isEmpty()) {
+            clearExtraSelection();
+        }
+        return;
+    }
+
+
     QString searchText = ui->lineEditSearch->text();
     QList<QTextEdit::ExtraSelection> extraSelection;
 
     if (!searchText.isEmpty()) {
-        QTextCursor cursor(ui->plainTextEdit->document());
+        QTextCursor cursor(editor->document());
         QTextCharFormat format;
 
         format.setBackground(QColor(0, 120, 215, 80));
@@ -320,9 +363,9 @@ void MainWindow::highlighAllFoundText() {
                 if (!caseSensitiveAct->isChecked()) {
                     regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
                 }
-                cursor = ui->plainTextEdit->document()->find(regex, cursor, flags);
+                cursor = editor->document()->find(regex, cursor, flags);
             } else {
-                cursor = ui->plainTextEdit->document()->find(searchText, cursor, flags);
+                cursor = editor->document()->find(searchText, cursor, flags);
             }
 
             if (cursor.isNull()) break;
@@ -334,7 +377,7 @@ void MainWindow::highlighAllFoundText() {
         }
     }
 
-    ui->plainTextEdit->setExtraSelections(extraSelection);
+    editor->setExtraSelections(extraSelection);
 }
 
 

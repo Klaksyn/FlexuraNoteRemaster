@@ -2,6 +2,7 @@
 
 #include <QString>
 #include <QTabWidget>
+#include <QPlainTextEdit>
 
 #include "../infobar/infobar.h"
 #include "../log/log.h"
@@ -20,6 +21,8 @@ public:
 
     void closeTab(const int& index);
     void closeCurrentTab();
+
+    QPlainTextEdit* getCurrentEditor();
 
 private:
     QTabWidget* m_tabWidget;

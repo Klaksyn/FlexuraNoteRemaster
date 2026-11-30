@@ -1,11 +1,12 @@
 #pragma once
 
-#include "helpers/tabs/handletabs.h"
-#include "helpers/fs/fs.h"
-#include "helpers/text/text.h"
-#include "helpers/infobar/infobar.h"
+#include "tabs/handletabs.h"
+#include "fs/fs.h"
+#include "text/text.h"
+#include "infobar/infobar.h"
 
 #include <QMainWindow>
+#include <QKeyEvent>
 #include <QMenu>
 #include <QEvent>
 #include <memory>
@@ -82,8 +83,11 @@ private slots:
 
     void on_btnFindSearch_clicked();
 
+    void clearExtraSelection();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
+    bool keyPressEvent(QObject *watched, QKeyEvent *event);
 
 private:
     Ui::MainWindow *ui;

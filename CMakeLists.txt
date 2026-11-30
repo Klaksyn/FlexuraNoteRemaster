@@ -19,8 +19,8 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Widgets Test)
 add_executable(my_test_executable
     test/fs/testfileutils.h
     test/fs/testfileutils.cpp
-    src/helpers/fs/fileutils.h
-    src/helpers/fs/fileutils.cpp
+    src/fs/fileutils.h
+    src/fs/fileutils.cpp
 )
 
 target_include_directories(my_test_executable PRIVATE
@@ -42,8 +42,8 @@ set(PROJECT_SOURCES
 )
 
 set(STYLES_SOURCES
-    src/helpers/style/styleloader.h
-    src/helpers/style/styleloader.cpp
+    src/style/styleloader.h
+    src/style/styleloader.cpp
 )
 
 set(DOCUMENTATION
@@ -60,14 +60,14 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         ${STYLES_SOURCES}
         ${DOCUMENTATION}
         resources.qrc
-        src/helpers/tabs/handletabs.h src/helpers/tabs/handletabs.cpp
-        src/helpers/fs/fs.h src/helpers/fs/fs.cpp
-        src/helpers/alerts/alerts.h src/helpers/alerts/alerts.cpp
+        src/tabs/handletabs.h src/tabs/handletabs.cpp
+        src/fs/fs.h src/fs/fs.cpp
+        src/alerts/alerts.h src/alerts/alerts.cpp
 
-        src/helpers/fs/fileutils.h src/helpers/fs/fileutils.cpp
-        src/helpers/log/log.h src/helpers/log/log.cpp
-        src/helpers/text/text.h src/helpers/text/text.cpp
-        src/helpers/infobar/infobar.h src/helpers/infobar/infobar.cpp
+        src/fs/fileutils.h src/fs/fileutils.cpp
+        src/log/log.h src/log/log.cpp
+        src/text/text.h src/text/text.cpp
+        src/infobar/infobar.h src/infobar/infobar.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

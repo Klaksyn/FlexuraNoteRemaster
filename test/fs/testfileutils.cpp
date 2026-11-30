@@ -3,7 +3,7 @@
 #include <QString>
 #include <QtTest>
 
-#include "../../src/helpers/fs/fileutils.h"
+#include "../src/fs/fileutils.h"
 
 void testFileUtils::shouldGetFileName() {
     QString path = "/home/user/documents/notes.txt";

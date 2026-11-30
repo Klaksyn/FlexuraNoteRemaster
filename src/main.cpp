@@ -1,6 +1,6 @@
 #include "mainwindow.h"
 
-#include "helpers/style/styleloader.h"
+#include "style/styleloader.h"
 
 #include <QApplication>
 
