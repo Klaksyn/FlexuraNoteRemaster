@@ -111,25 +111,12 @@
         </widget>
        </item>
        <item>
-        <widget class="QPlainTextEdit" name="plainTextEditReplaceOn">
-         <property name="enabled">
-          <bool>true</bool>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>25</height>
-          </size>
-         </property>
-         <property name="lineWrapMode">
-          <enum>QPlainTextEdit::NoWrap</enum>
-         </property>
-        </widget>
+        <widget class="QLineEdit" name="lineEditReplaceOn"/>
        </item>
        <item>
-        <widget class="QPushButton" name="btnReplace">
+        <widget class="QPushButton" name="btnReplaceNext">
          <property name="text">
-          <string>replace</string>
+          <string>replace next</string>
          </property>
         </widget>
        </item>

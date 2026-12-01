@@ -232,7 +232,7 @@ void MainWindow::on_actionOpenFileIcon_triggered() {
 void MainWindow::on_actionSave_triggered() {
     fs->saveFile();
 }
-void MainWindow::on_actionSaveFileIcon_triggered() {
+void MainWindow ::on_actionSaveFileIcon_triggered() {
     on_actionSave_triggered();
 }
 
@@ -339,7 +339,7 @@ void MainWindow::on_btnFindPreviousSearch_clicked()
 void MainWindow::on_actionReplaceTextIcon_triggered()
 {
     if (ui->replaceWidget->isHidden()) {
-        ui->plainTextEditReplaceOn->setFocus();
+        ui->lineEditReplaceOn->setFocus();
         ui->searchWidget->show();
         ui->replaceWidget->show();
         return;

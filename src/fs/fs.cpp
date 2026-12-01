@@ -88,9 +88,9 @@ void FS::openInFileExplorer(const QString &filePath) {
 //                          Save
 //==========================================================
 void FS::saveFile() {
-    QString text = plainTextEdit->toPlainText();
+    QString text = handleTabs->getCurrentEditor()->toPlainText();
 
-    if (infoBar->getPath(handleTabs->getIndexCurrentTab()).isEmpty()) {
+    if (infoBar->getPath(handleTabs->getIndexCurrentTab()) == "none") {
         saveAsFile();
         return;
     }
@@ -109,7 +109,7 @@ void FS::saveFile() {
 }
 
 void FS::saveAsFile() {
-    QString text = plainTextEdit->toPlainText();
+    QString text = handleTabs->getCurrentEditor()->toPlainText();
 
     QString filePath = QFileDialog::getSaveFileName(parent,
             "save text file", "", "Text files(*.txt);;All files(*)");
