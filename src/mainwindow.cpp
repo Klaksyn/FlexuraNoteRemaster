@@ -124,7 +124,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
         QMouseEvent *mouseEvent = static_cast<QMouseEvent*>(event);
 
         if (mouseEvent->button() == Qt::LeftButton) {
-            fs->openInFileExplorer(fs->getFullPath());
+            fs->openInFileExplorer(fs->getFullPath(handleTabs->getIndexCurrentTab()));
             return true;
         }
     }

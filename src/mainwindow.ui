@@ -478,7 +478,7 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>Satus bar</string>
+    <string>Status bar</string>
    </property>
   </action>
   <action name="actionZoom_reset">

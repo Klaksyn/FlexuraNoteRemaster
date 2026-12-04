@@ -1,4 +1,4 @@
 # Syneation
 
 # Created: 
-  Alexander K
+  Alexander Katin

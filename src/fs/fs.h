@@ -13,7 +13,6 @@
 class FS {
 public:
     FS(QWidget* parent, HandleTabs* handleTabs, QPlainTextEdit* plainTextEdit, InfoBar* infoBar);
-    ~FS();
 
     void openFile();
 
@@ -21,11 +20,11 @@ public:
     void saveAsFile();
     void openInFileExplorer(const QString& filePath);
 
-    QString getFullPath();
+    QString getFullPath(int currentTab);
 
 
 protected:
-    void setFullPath(const QString& path);
+    void setFullPath(const int currentTab, const QString& path);
 
 private:
     QWidget* parent = nullptr;
@@ -33,5 +32,5 @@ private:
     HandleTabs* handleTabs = nullptr;
     InfoBar* infoBar = nullptr;
 
-    QString* fullPathToFile;
+    QMap<int, QString> fullPathToFile;
 };

@@ -3,6 +3,7 @@
 #include <QString>
 #include <QTabWidget>
 #include <QPlainTextEdit>
+#include <QLabel>
 
 #include "../infobar/infobar.h"
 #include "../log/log.h"

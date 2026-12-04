@@ -17,12 +17,8 @@ FS::FS(QWidget* parent,
     this->handleTabs = handleTabs;
     this->plainTextEdit = plainTextEdit;
     this->infoBar = infoBar;
-    this->fullPathToFile = new QString();
 }
 
-FS::~FS() {
-    delete fullPathToFile;
-}
 
 //==========================================================
 //                          Open
@@ -44,7 +40,7 @@ void FS::openFile() {
     handleTabs->setNameTab(currentIndexTab, FileUtils::getFileName(filePath));
 
     infoBar->setPath(FileUtils::shortenPath(filePath), currentIndexTab);
-    setFullPath(filePath);
+    setFullPath(handleTabs->getIndexCurrentTab(), filePath);
 }
 
 void FS::openInFileExplorer(const QString &filePath) {
@@ -127,7 +123,7 @@ void FS::saveAsFile() {
 
     handleTabs->setNameTab(handleTabs->getIndexCurrentTab(), FileUtils::getFileName(filePath));
     infoBar->setPath(filePath, handleTabs->getIndexCurrentTab());
-    setFullPath(filePath);
+    setFullPath(handleTabs->getIndexCurrentTab(), filePath);
 
 
 }
@@ -135,12 +131,11 @@ void FS::saveAsFile() {
 //==========================================================
 //                          Full Path
 //==========================================================
-void FS::setFullPath(const QString& path) {
-    if (fullPathToFile != &path && fullPathToFile != nullptr)
-        *fullPathToFile = path;
+void FS::setFullPath(const int currentTab, const QString& path) {
+    fullPathToFile[currentTab] = path;
 }
 
-QString FS::getFullPath() {
-    return fullPathToFile ? *fullPathToFile : QString();
+QString FS::getFullPath(const int currentTab) {
+    return fullPathToFile[currentTab];
 }
 
