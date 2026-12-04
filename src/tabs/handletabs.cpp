@@ -13,7 +13,12 @@ void HandleTabs::addNewTab() {
     QWidget *newTab = new QWidget();
     QVBoxLayout *layout = new QVBoxLayout(newTab);
 
-    layout->addWidget(new QPlainTextEdit(newTab));
+    QPlainTextEdit* newPlainTextEdit = new QPlainTextEdit();
+    QFont font = newPlainTextEdit->font();
+    font.setPointSize(JSON::getValueFromSetting("zoom").toInt());
+    newPlainTextEdit->setFont(font);
+
+    layout->addWidget(newPlainTextEdit);
 
     m_tabWidget->addTab(newTab, "Untitled");
     m_tabWidget->setCurrentWidget(newTab);

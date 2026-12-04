@@ -12,6 +12,7 @@
 #include "ui_mainwindow.h"
 #include "qfiledialog.h"
 
+#include "json/json.h"
 #include "tabs/handletabs.h"
 #include "fs/fs.h"
 #include "fs/fileutils.h"
@@ -68,6 +69,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     text = std::make_unique<Text>(ui->plainTextEdit, searchCtx);
     auto highlightFoundTextSlot = [this]() { text->highlighAllFoundText(); };
+    // getting the zoom value at startup
+    text->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
 
     connect(searchCtx.caseSensitiveAct, &QAction::toggled, this, highlightFoundTextSlot);
     connect(searchCtx.wholeWordsAct, &QAction::toggled, this, highlightFoundTextSlot);
@@ -95,14 +98,18 @@ MainWindow::MainWindow(QWidget *parent)
     //==================
     QShortcut* zoomInShortCutOne = new QShortcut(QKeySequence::ZoomIn, this);
     QShortcut* zoomInShortCutTwo = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Equal), this);
-    connect(zoomInShortCutOne, &QShortcut::activated, this, [this]() { text->zoomIn(2); });
-    connect(zoomInShortCutTwo, &QShortcut::activated, this, [this]() { text->zoomIn(2); });
+    connect(zoomInShortCutOne, &QShortcut::activated, this, [this]() { text->zoomIn(2);
+            JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());    });
+    connect(zoomInShortCutTwo, &QShortcut::activated, this, [this]() { text->zoomIn(2);
+            JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());    });
 
     QShortcut* zoomOutShortCut = new QShortcut(QKeySequence::ZoomOut, this);
-    connect(zoomOutShortCut, &QShortcut::activated, this, [this]() { text->zoomOut(2); });
+    connect(zoomOutShortCut, &QShortcut::activated, this, [this]() { text->zoomOut(2);
+            JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());    });
 
     QShortcut* zoomResetShortCut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_0), this);
-    connect(zoomResetShortCut, &QShortcut::activated, this, [this]() { text->zoomReset(); });
+    connect(zoomResetShortCut, &QShortcut::activated, this, [this]() { text->zoomReset();
+            JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());    });
 }
 
 MainWindow::~MainWindow()
@@ -130,8 +137,10 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
         if (wheelEvent->modifiers() & Qt::ControlModifier) {
             if (wheelEvent->angleDelta().y() > 0) {
                 text->zoomIn(1);
+                JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
             } else if (wheelEvent->angleDelta().y() < 0) {
                 text->zoomOut(1);
+                JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
             }
 
             wheelEvent->accept();
@@ -177,6 +186,7 @@ void MainWindow::onTabChanged(int indexTab) {
     if (!editor) return;
 
     text->setEditor(editor);
+    text->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
 
     if (!editor->property("isSearchConnected").toBool()) {
         editor->setProperty("isSearchConnected", true);
@@ -359,15 +369,18 @@ void MainWindow::on_actionReplaceTextIcon_triggered()
 void MainWindow::on_actionIncreseIcon_triggered()
 {
     text->zoomIn(2);
+    JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
 }
 
 void MainWindow::on_actionReduceIcon_triggered()
 {
     text->zoomOut(2);
+    JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
 }
 
 void MainWindow::on_actionZoom_reset_triggered()
 {
     text->zoomReset();
+    JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
 }
 

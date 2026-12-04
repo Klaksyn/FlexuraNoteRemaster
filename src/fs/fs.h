@@ -9,6 +9,7 @@
 #include "../infobar/infobar.h"
 #include "../tabs/handletabs.h"
 
+
 class FS {
 public:
     FS(QWidget* parent, HandleTabs* handleTabs, QPlainTextEdit* plainTextEdit, InfoBar* infoBar);

@@ -202,10 +202,22 @@ void Text::highlighAllFoundText() {
 //==================================================
 // Zoom
 //==================================================
+int Text::getCurrentZoomValue() {
+    if (!isPlainTextEditSet()) return 0;
+
+    return m_plainText->font().pointSize();
+}
+
+void Text::setPointSizeZoom(int size) {
+    QFont font = m_plainText->font();
+    font.setPointSize(size);
+    m_plainText->setFont(font);
+}
+
 void Text::zoomIn(int range) {
     if (!isPlainTextEditSet()) return;
 
-    int currentSize = m_plainText->font().pointSize();
+    int currentSize = getCurrentZoomValue();
     if (currentSize > 0 && currentSize - range > 70)
         return;
 
@@ -215,7 +227,7 @@ void Text::zoomIn(int range) {
 void Text::zoomOut(int range) {
     if (!isPlainTextEditSet()) return;
 
-    int currentSize = m_plainText->font().pointSize();
+    int currentSize = getCurrentZoomValue();
     if (currentSize > 0 && currentSize - range < 8)
         return;
 

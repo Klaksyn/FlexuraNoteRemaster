@@ -6,6 +6,7 @@
 
 #include "../infobar/infobar.h"
 #include "../log/log.h"
+#include "../json/json.h"
 
 class HandleTabs
 {

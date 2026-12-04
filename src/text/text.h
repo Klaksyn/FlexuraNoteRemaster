@@ -41,6 +41,8 @@ public:
 
     bool isLastLine();
 
+    int getCurrentZoomValue();
+    void setPointSizeZoom(int size);
     void zoomIn(int range);
     void zoomOut(int range);
     void zoomReset();

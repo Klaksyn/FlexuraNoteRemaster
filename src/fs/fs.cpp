@@ -144,4 +144,3 @@ QString FS::getFullPath() {
     return fullPathToFile ? *fullPathToFile : QString();
 }
 
-
