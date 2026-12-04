@@ -24,6 +24,8 @@ namespace JSON {
 
     QString getValueFromSetting(const QString& key);
 
+
+    // in dev
     void changeDataName(const QString& oldName, const QString& newName);
     void changeDataValue(const QString& name, const QString& newValue);
     void deleteData(const QString& name);
