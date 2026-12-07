@@ -5,9 +5,10 @@
 #include "../log/log.h"
 #include "../alerts/alerts.h"
 
-Text::Text(QPlainTextEdit* plainTextEdit, const TextSearchContext& searchCtx)
+Text::Text(QPlainTextEdit* plainTextEdit, const TextSearchContext& searchCtx, QLineEdit* replaceLineEdit)
     : m_plainText(plainTextEdit)
-    , m_textSearchCtx(searchCtx) {
+    , m_textSearchCtx(searchCtx)
+    , m_replaceLineEdit(replaceLineEdit) {
 }
 
 void Text::setEditor(QPlainTextEdit *editor) {
@@ -79,11 +80,11 @@ bool Text::isLastLine() {
 //==================================================
 // Search
 //==================================================
-void Text::find(bool backward) {
-    if (!m_textSearchCtx.editor || !m_textSearchCtx.lineEditSearch) return;
+QTextCursor Text::find(bool backward) {
+    if (!m_textSearchCtx.editor || !m_textSearchCtx.lineEditSearch) return {};
 
     QString searchText = m_textSearchCtx.lineEditSearch->text();
-    if (searchText.isEmpty()) return;
+    if (searchText.isEmpty()) return {};
 
     QTextCursor cursor = m_textSearchCtx.editor->textCursor();
 
@@ -102,7 +103,7 @@ void Text::find(bool backward) {
 
     if (m_textSearchCtx.regexAct->isChecked()) {
         QRegularExpression regex(searchText);
-        if (!regex.isValid()) return;
+        if (!regex.isValid()) return {};
         if (!m_textSearchCtx.caseSensitiveAct->isChecked()) {
             regex.setPatternOptions(QRegularExpression::CaseInsensitiveOption);
         }
@@ -127,6 +128,8 @@ void Text::find(bool backward) {
     if (!foundCursor.isNull()) {
         m_textSearchCtx.editor->setTextCursor(foundCursor);
     }
+
+    return foundCursor;
 }
 
 void Text::findNext() {
@@ -198,6 +201,54 @@ void Text::highlighAllFoundText() {
 
     m_textSearchCtx.editor->setExtraSelections(extraSelection);
 }
+
+
+//==================================================
+// Replace
+//==================================================
+void Text::replaceNext(const QString &from, const QString &to) {
+    if (from.isEmpty() || !m_textSearchCtx.editor) return;
+
+    QTextCursor cursor = m_textSearchCtx.editor->textCursor();
+    Qt::CaseSensitivity cs = m_textSearchCtx.caseSensitiveAct->isChecked()
+                               ? Qt::CaseSensitive : Qt::CaseInsensitive;
+
+    bool isMatch = m_textSearchCtx.regexAct->isChecked()
+                    ? cursor.hasSelection()
+                       : (cursor.hasSelection() && QString::compare(cursor.selectedText(), from, cs) == 0);
+
+    if (isMatch) {
+        cursor.insertText(to);
+        m_textSearchCtx.editor->setTextCursor(cursor);
+    }
+
+    find(false);
+}
+
+void Text::replaceAll(const QString &from, const QString &to) {
+    if (!m_textSearchCtx.editor || from.isEmpty()) return;
+
+    QTextCursor startCursor(m_textSearchCtx.editor->document());
+    m_textSearchCtx.editor->setTextCursor(startCursor);
+
+    QTextCursor editBlock(m_textSearchCtx.editor->document());
+    editBlock.beginEditBlock();
+
+    int lastPos = -1;
+
+    while (true) {
+        QTextCursor found = find(false);
+        if (found.isNull() || found.selectionStart() < lastPos)
+            break;
+
+        found.insertText(to);
+        lastPos = found.position();
+        m_textSearchCtx.editor->setTextCursor(found);
+    }
+
+    editBlock.endEditBlock();
+}
+
 
 //==================================================
 // Zoom

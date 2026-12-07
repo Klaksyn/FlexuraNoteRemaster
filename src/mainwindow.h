@@ -93,6 +93,10 @@ private slots:
 
     void on_actionZoom_reset_triggered();
 
+    void on_btnReplaceNext_clicked();
+
+    void on_btnReplaceEverything_clicked();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool keyPressEvent(QObject *watched, QKeyEvent *event);

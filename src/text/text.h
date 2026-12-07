@@ -20,7 +20,7 @@ struct TextSearchContext {
 class Text {
 
 public:
-    Text(QPlainTextEdit* plainTextEdit, const TextSearchContext& searchCtx);
+    Text(QPlainTextEdit* plainTextEdit, const TextSearchContext& searchCtx, QLineEdit* replaceLineEdit);
 
     void setEditor(QPlainTextEdit* editor);
 
@@ -33,6 +33,10 @@ public:
 
     void findNext();
     void findPrevious();
+    
+    void replaceNext(const QString& from, const QString& to);
+    void replaceAll(const QString& from, const QString& to);
+    
     void clearExtraSelection();
     void highlighAllFoundText();
 
@@ -48,9 +52,10 @@ public:
     void zoomReset();
 
 private:
-    void find(bool backward);
+    QTextCursor find(bool backward);
     bool isPlainTextEditSet();
 
     QPlainTextEdit* m_plainText = nullptr;
     TextSearchContext m_textSearchCtx;
+    QLineEdit* m_replaceLineEdit = nullptr;
 };

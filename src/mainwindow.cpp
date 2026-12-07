@@ -67,7 +67,7 @@ MainWindow::MainWindow(QWidget *parent)
     searchCtx.regexAct = searchCtx.searchMenu->addAction("Use regular expression");
     searchCtx.regexAct->setCheckable(true);
 
-    text = std::make_unique<Text>(ui->plainTextEdit, searchCtx);
+    text = std::make_unique<Text>(ui->plainTextEdit, searchCtx, ui->lineEditReplaceOn);
     auto highlightFoundTextSlot = [this]() { text->highlighAllFoundText(); };
     // getting the zoom value at startup
     text->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
@@ -358,9 +358,15 @@ void MainWindow::on_actionReplaceTextIcon_triggered()
     ui->replaceWidget->hide();
 }
 
+void MainWindow::on_btnReplaceNext_clicked()
+{
+    text->replaceNext(ui->lineEditSearch->text(), ui->lineEditReplaceOn->text());
+}
 
-
-
+void MainWindow::on_btnReplaceEverything_clicked()
+{
+    text->replaceAll(ui->lineEditSearch->text(), ui->lineEditReplaceOn->text());
+}
 
 
 //=========================================
@@ -383,4 +389,10 @@ void MainWindow::on_actionZoom_reset_triggered()
     text->zoomReset();
     JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
 }
+
+
+
+
+
+
 
