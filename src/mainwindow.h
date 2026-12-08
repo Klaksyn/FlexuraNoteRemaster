@@ -97,6 +97,14 @@ private slots:
 
     void on_btnReplaceEverything_clicked();
 
+    void on_btnBold_triggered();
+
+    void on_btnItalic_triggered();
+
+    void on_btnUnderline_triggered();
+
+    void on_btnStrikeOut_triggered();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool keyPressEvent(QObject *watched, QKeyEvent *event);

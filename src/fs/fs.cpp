@@ -10,12 +10,12 @@
 
 FS::FS(QWidget* parent,
        HandleTabs* handleTabs,
-       QPlainTextEdit* plainTextEdit,
+       QTextEdit* textEdit,
        InfoBar* infoBar) {
 
     this->parent = parent;
     this->handleTabs = handleTabs;
-    this->plainTextEdit = plainTextEdit;
+    this->textEdit = textEdit;
     this->infoBar = infoBar;
 }
 
@@ -25,7 +25,8 @@ FS::FS(QWidget* parent,
 //==========================================================
 void FS::openFile() {
     QString filePath = QFileDialog::getOpenFileName(parent,
-                    "open text file","","Text Files(*.txt);;All Files(*)");
+                    "open text file","","Text files(*.txt);;Markdown files(*.md);;Html files(*.html);;"
+                                                    "All files(*)");
 
     if (filePath.isEmpty())
         return;
@@ -33,11 +34,11 @@ void FS::openFile() {
     QString fileName = FileUtils::getFileName(filePath);
     QString fileContent = FileUtils::readFile(filePath);
 
-    handleTabs->addNewTab(fileName, fileContent);
+    handleTabs->addNewTab(filePath, fileContent);
 
     int currentIndexTab = handleTabs->getIndexCurrentTab();
 
-    handleTabs->setNameTab(currentIndexTab, FileUtils::getFileName(filePath));
+    handleTabs->setNameTab(currentIndexTab, fileName);
 
     infoBar->setPath(FileUtils::shortenPath(filePath), currentIndexTab);
     setFullPath(handleTabs->getIndexCurrentTab(), filePath);
@@ -72,7 +73,7 @@ void FS::openInFileExplorer(const QString &filePath) {
          << QString("array:string:file://%1").arg(fileInfo.absoluteFilePath())
          << "string:";
     if (!QProcess::startDetached("dbus-send", args)) {
-        // Резервный вариант: просто открыть родительскую папку
+        // Fallback option: simply open the parent folder
         QDesktopServices::openUrl(QUrl::fromLocalFile(fileInfo.absolutePath()));
     }
 #endif
@@ -104,11 +105,26 @@ void FS::saveFile() {
 
 }
 
+void FS::saveMarkdownFile(const QString& filePath) {
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        Log::error("Cannot open the file");
+        Alerts::critical("File Error", "Cannot open file");
+        return;
+    }
+
+    QTextStream out(&file);
+    out << handleTabs->getCurrentEditor()->toMarkdown();
+
+    file.close();
+}
+
 void FS::saveAsFile() {
     QString text = handleTabs->getCurrentEditor()->toPlainText();
 
     QString filePath = QFileDialog::getSaveFileName(parent,
-            "save text file", "", "Text files(*.txt);;All files(*)");
+            "save text file", "", "Text files(*.txt);;Markdown files(*.md);;Html files(*.html);;"
+                                                    "All files(*)");
 
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
@@ -116,16 +132,18 @@ void FS::saveAsFile() {
         return;
     }
 
-    QTextStream out(&file);
-    out << text;
-
-    file.close();
+    QString fileExtension = FileUtils::getFileExtension(filePath);
+    if (fileExtension == "md" || fileExtension == "markdown") {
+        saveMarkdownFile(filePath);
+    } else {
+        QTextStream out(&file);
+        out << text;
+        file.close();
+    }
 
     handleTabs->setNameTab(handleTabs->getIndexCurrentTab(), FileUtils::getFileName(filePath));
     infoBar->setPath(filePath, handleTabs->getIndexCurrentTab());
     setFullPath(handleTabs->getIndexCurrentTab(), filePath);
-
-
 }
 
 //==========================================================

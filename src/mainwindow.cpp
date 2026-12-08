@@ -28,7 +28,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->tabWidget->setTabsClosable(true);
 
     handleTabs = std::make_unique<HandleTabs>(ui->tabWidget, &infoBar);
-    fs = std::make_unique<FS>(this, handleTabs.get(), ui->plainTextEdit, &infoBar);
+    fs = std::make_unique<FS>(this, handleTabs.get(), ui->textEdit, &infoBar);
 
     Alerts::setDefaultParent(this);
 
@@ -67,7 +67,7 @@ MainWindow::MainWindow(QWidget *parent)
     searchCtx.regexAct = searchCtx.searchMenu->addAction("Use regular expression");
     searchCtx.regexAct->setCheckable(true);
 
-    text = std::make_unique<Text>(ui->plainTextEdit, searchCtx, ui->lineEditReplaceOn);
+    text = std::make_unique<Text>(ui->textEdit, searchCtx, ui->lineEditReplaceOn);
     auto highlightFoundTextSlot = [this]() { text->highlighAllFoundText(); };
     // getting the zoom value at startup
     text->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
@@ -80,11 +80,33 @@ MainWindow::MainWindow(QWidget *parent)
     // search
     connect(ui->lineEditSearch, &QLineEdit::returnPressed, ui->btnFindNextSearch, &QPushButton::click);
     connect(ui->lineEditSearch, &QLineEdit::textChanged, this, highlightFoundTextSlot);
-    connect(ui->plainTextEdit, &QPlainTextEdit::textChanged, this, highlightFoundTextSlot);
+    connect(ui->textEdit, &QTextEdit::textChanged, this, highlightFoundTextSlot);
+
+    // btns styles
+    QTextEdit* editor = handleTabs->getCurrentEditor();
+
+    connect(handleTabs.get(), &HandleTabs::editorCreated, this, [this](QTextEdit *editor) {
+        auto updateButtons = [this](const QTextCharFormat& fmt) {
+            ui->btnBold->setChecked(text->isBold(fmt));
+            ui->btnItalic->setChecked(text->isItalic(fmt));
+            ui->btnUnderline->setChecked(text->isUnderline(fmt));
+            ui->btnStrikeOut->setChecked(text->isStrikeOut(fmt));
+        };
+
+        connect(editor, &QTextEdit::currentCharFormatChanged, this, updateButtons);
+        connect(editor, &QTextEdit::selectionChanged, this, [editor, updateButtons]() {
+            QTextCursor cursor = editor->textCursor();
+            if (cursor.hasSelection()) {
+                cursor.setPosition(cursor.selectionStart() + 1);
+            }
+            updateButtons(cursor.charFormat());
+        });
+    });
+
 
     ui->btnSettingSearch->setMenu(searchCtx.searchMenu);
-    ui->plainTextEdit->installEventFilter(this);
-    ui->plainTextEdit->viewport()->installEventFilter(this);
+    ui->textEdit->installEventFilter(this);
+    ui->textEdit->viewport()->installEventFilter(this);
     ui->lineEditSearch->installEventFilter(this);
 
     // hotkey managment
@@ -130,7 +152,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
     }
 
     // zoom
-    QPlainTextEdit* editor = handleTabs->getCurrentEditor();
+    QTextEdit* editor = handleTabs->getCurrentEditor();
     if (editor && watched == editor->viewport() && event->type() == QEvent::Wheel) {
         QWheelEvent* wheelEvent = static_cast<QWheelEvent*>(event);
 
@@ -152,7 +174,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
 }
 
 bool MainWindow::keyPressEvent(QObject *watched, QKeyEvent *event) {
-    if ((watched == ui->lineEditSearch || watched == ui->plainTextEdit) && event->type() == QEvent::KeyPress) {
+    if ((watched == ui->lineEditSearch || watched == ui->textEdit) && event->type() == QEvent::KeyPress) {
         QKeyEvent *keyEvent = static_cast<QKeyEvent*>(event);
 
 
@@ -182,7 +204,7 @@ void MainWindow::onTabChanged(int indexTab) {
     infoBar.setCurrentTab(indexTab);
     ui->pathLabel->setText(infoBar.getCurrentTabPath());
 
-    QPlainTextEdit* editor = handleTabs->getCurrentEditor();
+    QTextEdit* editor = handleTabs->getCurrentEditor();
     if (!editor) return;
 
     text->setEditor(editor);
@@ -193,7 +215,7 @@ void MainWindow::onTabChanged(int indexTab) {
         editor->installEventFilter(this);
         editor->viewport()->installEventFilter(this);
 
-        connect(editor, &QPlainTextEdit::textChanged, this, [this]() {
+        connect(editor, &QTextEdit::textChanged, this, [this]() {
             text->highlighAllFoundText();
         });
 
@@ -391,8 +413,26 @@ void MainWindow::on_actionZoom_reset_triggered()
 }
 
 
+//=========================================
+//                  Styles
+//=========================================
+void MainWindow::on_btnBold_triggered()
+{
+    text->toggleBold();
+}
 
+void MainWindow::on_btnItalic_triggered()
+{
+    text->toggleItalic();
+}
 
+void MainWindow::on_btnUnderline_triggered()
+{
+    text->toggleUnderline();
+}
 
-
+void MainWindow::on_btnStrikeOut_triggered()
+{
+    text->toggleStrikeOut();
+}
 

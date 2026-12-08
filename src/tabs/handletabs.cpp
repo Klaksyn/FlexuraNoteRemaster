@@ -1,48 +1,91 @@
 #include "handletabs.h"
+#include "../fs/fileutils.h"
+#include "../text/text.h"
 
 #include <QVBoxLayout>
-#include <QPlainTextEdit>
+#include <QTextEdit>
 
-HandleTabs::HandleTabs(QTabWidget* tabWidget, InfoBar* infoBar) : m_tabWidget(tabWidget), m_infoBar(infoBar) {
+HandleTabs::HandleTabs(QTabWidget* tabWidget, InfoBar* infoBar) :
+    m_tabWidget(tabWidget),
+    m_infoBar(infoBar) {
+
+    initButtons();
 }
 
 //==========================================================
 //                          Add
 //==========================================================
 void HandleTabs::addNewTab() {
-    QWidget *newTab = new QWidget();
-    QVBoxLayout *layout = new QVBoxLayout(newTab);
-
-    QPlainTextEdit* newPlainTextEdit = new QPlainTextEdit();
-    QFont font = newPlainTextEdit->font();
-    font.setPointSize(JSON::getValueFromSetting("zoom").toInt());
-    newPlainTextEdit->setFont(font);
-
-    layout->addWidget(newPlainTextEdit);
-
-    m_tabWidget->addTab(newTab, "Untitled");
-    m_tabWidget->setCurrentWidget(newTab);
+    addNewTab("", "");
 }
 
-void HandleTabs::addNewTab(const QString& nameFile,
+void HandleTabs::addNewTab(const QString& filePath,
                            const QString &text) {
 
-    if (nameFile.isEmpty()) {
-        // here must be alert (idk why)
-        return;
-    }
+    QString tabTitle = filePath.isEmpty() ? "Untitled" : FileUtils::getFileName(filePath);
 
     QWidget *newTab = new QWidget();
     QVBoxLayout *layout = new QVBoxLayout(newTab);
-
-    QPlainTextEdit *editor = new QPlainTextEdit(text, newTab);
-    layout->addWidget(editor);
-
     layout->setContentsMargins(0, 0, 0, 0);
 
-    m_tabWidget->addTab(newTab, nameFile);
+    QTextEdit *editor = new QTextEdit(newTab);
+
+
+    QFont font = editor->font();
+    int zoom = JSON::getValueFromSetting("zoom").toInt();
+    if (zoom > 0) {
+        font.setPointSize(zoom);
+        editor->setFont(font);
+    }
+
+    QString fileExtension = FileUtils::getFileExtension(filePath);
+    if (!text.isEmpty()) {
+        if (fileExtension == "md" || fileExtension == "markdown") {
+            editor->setMarkdown(text);
+        } else if (fileExtension == "html") {
+            editor->setHtml(text);
+        } else {
+            editor->setPlainText(text);
+        }
+    }
+
+    layout->addWidget(editor);
+
+    m_tabWidget->addTab(newTab, tabTitle);
     m_tabWidget->setCurrentWidget(newTab);
 
+    auto updateButtons = [this](const QTextCharFormat& fmt) {
+        if (m_btnBold)      m_btnBold->setChecked(fmt.fontWeight() >= QFont::Bold);
+        if (m_btnItalic)    m_btnItalic->setChecked(fmt.fontItalic());
+        if (m_btnUnderline) m_btnUnderline->setChecked(fmt.fontUnderline());
+        if (m_btnStrikeOut) m_btnStrikeOut->setChecked(fmt.fontStrikeOut());
+    };
+
+    connect(editor, &QTextEdit::currentCharFormatChanged, this, updateButtons);
+
+    connect(editor, &QTextEdit::selectionChanged, this, [editor, updateButtons]() {
+        QTextCursor cursor = editor->textCursor();
+
+        if (cursor.hasSelection()) {
+            cursor.setPosition(cursor.selectionStart() + 1);
+        }
+
+        updateButtons(cursor.charFormat());
+    });
+
+
+    editor->setFocus();
+    emit editorCreated(editor);
+}
+
+void HandleTabs::initButtons() {
+    QWidget* mainWin = m_tabWidget->window();
+    if (!mainWin) return;
+
+    m_btnBold      = mainWin->findChild<QAbstractButton*>("btnBold");
+    m_btnItalic    = mainWin->findChild<QAbstractButton*>("btnItalic");
+    m_btnUnderline = mainWin->findChild<QAbstractButton*>("btnUnderline");
+    m_btnStrikeOut = mainWin->findChild<QAbstractButton*>("btnStrikeOut");
 }
 
 //==========================================================
@@ -78,9 +121,9 @@ void HandleTabs::closeCurrentTab() {
     closeTab(currentIndex);
 }
 
-QPlainTextEdit* HandleTabs::getCurrentEditor() {
+QTextEdit* HandleTabs::getCurrentEditor() {
     QWidget* currentTab = m_tabWidget->currentWidget();
     if (!currentTab) return nullptr;
 
-    return currentTab->findChild<QPlainTextEdit*>();
+    return currentTab->findChild<QTextEdit*>();
 }

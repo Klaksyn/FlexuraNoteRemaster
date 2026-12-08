@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QDir>
 #include <QTextStream>
+#include <QPlainTextEdit>
 #include <QFileInfo>
 #include <QStringList>
 
@@ -36,6 +37,16 @@ QString FileUtils::getFileName(const QString &filePath) {
     return fileInfo.fileName();
 }
 
+QString FileUtils::getFileExtension(const QString &filePath) {
+    if (filePath.isEmpty()) {
+        return "";
+    }
+
+    QFileInfo fileInfo(filePath);
+
+    return fileInfo.suffix();
+}
+
 /**
  * Shorten the file path
  *
@@ -65,5 +76,11 @@ QString FileUtils::shortenPath(const QString &fullPath, int keepFolders) {
     result.append(parts.last());
 
     return result.join('/');
+}
+
+bool FileUtils::hasFormating(QTextEdit *editor) {
+    if (!editor) return false;
+
+    return editor->toPlainText().trimmed() != editor->toMarkdown().trimmed();
 }
 

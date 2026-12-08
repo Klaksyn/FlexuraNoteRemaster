@@ -32,17 +32,7 @@
        </attribute>
        <layout class="QVBoxLayout" name="verticalLayout">
         <item>
-         <widget class="QPlainTextEdit" name="plainTextEdit">
-          <property name="layoutDirection">
-           <enum>Qt::LeftToRight</enum>
-          </property>
-          <property name="lineWrapMode">
-           <enum>QPlainTextEdit::WidgetWidth</enum>
-          </property>
-          <property name="centerOnScroll">
-           <bool>false</bool>
-          </property>
-         </widget>
+         <widget class="QTextEdit" name="textEdit"/>
         </item>
        </layout>
       </widget>
@@ -251,10 +241,10 @@
    <addaction name="actionReplaceTextIcon"/>
    <addaction name="actionUndoIcon"/>
    <addaction name="actionRedoIcon"/>
-   <addaction name="actionBoldIcon"/>
-   <addaction name="actionItalicIcon"/>
-   <addaction name="actionUnderline"/>
-   <addaction name="actionStrikeThroughIcon"/>
+   <addaction name="btnBold"/>
+   <addaction name="btnItalic"/>
+   <addaction name="btnUnderline"/>
+   <addaction name="btnStrikeOut"/>
    <addaction name="actionAlignLeftIcon"/>
    <addaction name="actionAlignCenterIcon"/>
    <addaction name="actionAlignRightIcon"/>
@@ -690,6 +680,9 @@
    <property name="toolTip">
     <string>replace old text with new</string>
    </property>
+   <property name="shortcut">
+    <string>Ctrl+H</string>
+   </property>
    <property name="menuRole">
     <enum>QAction::NoRole</enum>
    </property>
@@ -724,7 +717,10 @@
     <enum>QAction::NoRole</enum>
    </property>
   </action>
-  <action name="actionBoldIcon">
+  <action name="btnBold">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../resources.qrc">
      <normaloff>:/res/UI/icons/bold.png</normaloff>:/res/UI/icons/bold.png</iconset>
@@ -739,7 +735,10 @@
     <enum>QAction::NoRole</enum>
    </property>
   </action>
-  <action name="actionItalicIcon">
+  <action name="btnItalic">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../resources.qrc">
      <normaloff>:/res/UI/icons/italic.png</normaloff>:/res/UI/icons/italic.png</iconset>
@@ -754,7 +753,10 @@
     <enum>QAction::NoRole</enum>
    </property>
   </action>
-  <action name="actionUnderline">
+  <action name="btnUnderline">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../resources.qrc">
      <normaloff>:/res/UI/icons/underline.png</normaloff>:/res/UI/icons/underline.png</iconset>
@@ -766,7 +768,10 @@
     <enum>QAction::NoRole</enum>
    </property>
   </action>
-  <action name="actionStrikeThroughIcon">
+  <action name="btnStrikeOut">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../resources.qrc">
      <normaloff>:/res/UI/icons/through.png</normaloff>:/res/UI/icons/through.png</iconset>

@@ -1,23 +1,24 @@
 #include "text.h"
 
 #include <QClipboard>
+#include <QObject>
 
 #include "../log/log.h"
 #include "../alerts/alerts.h"
 
-Text::Text(QPlainTextEdit* plainTextEdit, const TextSearchContext& searchCtx, QLineEdit* replaceLineEdit)
-    : m_plainText(plainTextEdit)
+Text::Text(QTextEdit* textEdit, const TextSearchContext& searchCtx, QLineEdit* replaceLineEdit)
+    : m_textEdit(textEdit)
     , m_textSearchCtx(searchCtx)
     , m_replaceLineEdit(replaceLineEdit) {
 }
 
-void Text::setEditor(QPlainTextEdit *editor) {
-    m_plainText = editor;
+void Text::setEditor(QTextEdit *editor) {
+    m_textEdit = editor;
     m_textSearchCtx.editor = editor;
 }
 
-bool Text::isPlainTextEditSet() {
-    if (m_plainText == nullptr) {
+bool Text::isTextEditSet() {
+    if (m_textEdit == nullptr) {
         Log::error("Text::Text(parent) was not called before using Text!");
         return false;
     }
@@ -26,53 +27,53 @@ bool Text::isPlainTextEditSet() {
 }
 
 void Text::copy() {
-    if (!isPlainTextEditSet()) return;
+    if (!isTextEditSet()) return;
 
-    m_plainText->copy();
+    m_textEdit->copy();
 }
 void Text::paste() {
-    if (!isPlainTextEditSet()) return;
-    if (!m_plainText->canPaste())
+    if (!isTextEditSet()) return;
+    if (!m_textEdit->canPaste())
         Alerts::critical("Error inserting text", "Unable to paste; perhaps you are trying to paste something other than text!");
 
-    m_plainText->paste();
+    m_textEdit->paste();
 }
 void Text::cut() {
-    if (!isPlainTextEditSet()) return;
+    if (!isTextEditSet()) return;
 
-    m_plainText->cut();
+    m_textEdit->cut();
 }
 
 void Text::undo() {
-    if (!isPlainTextEditSet()) return;
+    if (!isTextEditSet()) return;
 
-    m_plainText->undo();
+    m_textEdit->undo();
 }
 
 void Text::redo() {
-    if (!isPlainTextEditSet()) return;
+    if (!isTextEditSet()) return;
 
-    m_plainText->redo();
+    m_textEdit->redo();
 }
 
 void Text::selectAll() {
-    if (!isPlainTextEditSet()) return;
+    if (!isTextEditSet()) return;
 
-    m_plainText->selectAll();
+    m_textEdit->selectAll();
 }
 void Text::deleteAll() {
-    if (!isPlainTextEditSet()) return;
+    if (!isTextEditSet()) return;
 
-    m_plainText->clear();
+    m_textEdit->clear();
 }
 
 bool Text::isLastLine() {
-    if (!isPlainTextEditSet()) return false;
+    if (!isTextEditSet()) return false;
 
-    QTextCursor cursor = m_plainText->textCursor();
+    QTextCursor cursor = m_textEdit->textCursor();
 
     int currentLine = cursor.blockNumber();
-    int totalLines = m_plainText->document()->blockCount();
+    int totalLines = m_textEdit->document()->blockCount();
 
     return currentLine == totalLines - 1;
 }
@@ -228,6 +229,8 @@ void Text::replaceNext(const QString &from, const QString &to) {
 void Text::replaceAll(const QString &from, const QString &to) {
     if (!m_textSearchCtx.editor || from.isEmpty()) return;
 
+    int countReplaced = 0;
+
     QTextCursor startCursor(m_textSearchCtx.editor->document());
     m_textSearchCtx.editor->setTextCursor(startCursor);
 
@@ -241,54 +244,127 @@ void Text::replaceAll(const QString &from, const QString &to) {
         if (found.isNull() || found.selectionStart() < lastPos)
             break;
 
+        countReplaced += 1;
+
         found.insertText(to);
         lastPos = found.position();
         m_textSearchCtx.editor->setTextCursor(found);
     }
 
+    //Alerts::info("Text info", QObject::tr("%n replacement(s) made", "",  countReplaced));
+    // here notification
     editBlock.endEditBlock();
+
 }
 
 
 //==================================================
-// Zoom
+//                      Zoom
 //==================================================
 int Text::getCurrentZoomValue() {
-    if (!isPlainTextEditSet()) return 0;
+    if (!isTextEditSet()) return 0;
 
-    return m_plainText->font().pointSize();
+    return m_textEdit->font().pointSize();
 }
 
 void Text::setPointSizeZoom(int size) {
-    QFont font = m_plainText->font();
+    QFont font = m_textEdit->font();
     font.setPointSize(size);
-    m_plainText->setFont(font);
+    m_textEdit->setFont(font);
 }
 
 void Text::zoomIn(int range) {
-    if (!isPlainTextEditSet()) return;
+    if (!isTextEditSet()) return;
 
     int currentSize = getCurrentZoomValue();
     if (currentSize > 0 && currentSize - range > 70)
         return;
 
-    m_plainText->zoomIn(range);
+    m_textEdit->zoomIn(range);
 }
 
 void Text::zoomOut(int range) {
-    if (!isPlainTextEditSet()) return;
+    if (!isTextEditSet()) return;
 
     int currentSize = getCurrentZoomValue();
     if (currentSize > 0 && currentSize - range < 8)
         return;
 
-    m_plainText->zoomOut(range);
+    m_textEdit->zoomOut(range);
 
 }
 
 void Text::zoomReset() {
-    if (!isPlainTextEditSet()) return;
-    QFont font = m_plainText->font();
+    if (!isTextEditSet()) return;
+    QFont font = m_textEdit->font();
     font.setPointSize(12);
-    m_plainText->setFont(font);
+    m_textEdit->setFont(font);
+}
+
+//==================================================
+//                      Styles
+//==================================================
+void Text::toggleBold() {
+    if (!isTextEditSet()) return;
+
+    QTextCursor cursor = m_textEdit->textCursor();
+    QTextCharFormat fmt;
+
+    bool isBold = (cursor.charFormat().fontWeight() == QFont::Bold);
+    fmt.setFontWeight(isBold ? QFont::Normal : QFont::Bold);
+
+    cursor.mergeCharFormat(fmt);
+    m_textEdit->mergeCurrentCharFormat(fmt);
+}
+
+void Text::toggleItalic() {
+    if (!isTextEditSet()) return;
+
+    QTextCursor cursor = m_textEdit->textCursor();
+    QTextCharFormat fmt;
+
+    fmt.setFontItalic(!cursor.charFormat().fontItalic());
+
+    cursor.mergeCharFormat(fmt);
+    m_textEdit->mergeCurrentCharFormat(fmt);
+}
+
+void Text::toggleUnderline() {
+    if (!isTextEditSet()) return;
+
+    QTextCursor cursor = m_textEdit->textCursor();
+    QTextCharFormat fmt;
+
+    fmt.setFontUnderline(!cursor.charFormat().fontUnderline());
+
+    cursor.mergeCharFormat(fmt);
+    m_textEdit->mergeCurrentCharFormat(fmt);
+}
+
+void Text::toggleStrikeOut() {
+    if (!isTextEditSet()) return;
+
+    QTextCursor cursor = m_textEdit->textCursor();
+    QTextCharFormat fmt;
+
+    fmt.setFontStrikeOut(!cursor.charFormat().fontStrikeOut());
+
+    cursor.mergeCharFormat(fmt);
+    m_textEdit->mergeCurrentCharFormat(fmt);
+}
+
+bool Text::isBold(QTextCharFormat fmt) {
+    return fmt.fontWeight() >= QFont::Bold;
+}
+
+bool Text::isItalic(QTextCharFormat fmt) {
+    return fmt.fontItalic();
+}
+
+bool Text::isUnderline(QTextCharFormat fmt) {
+    return fmt.fontUnderline();
+}
+
+bool Text::isStrikeOut(QTextCharFormat fmt) {
+    return fmt.fontStrikeOut();
 }

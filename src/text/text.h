@@ -3,7 +3,7 @@
 #include <QString>
 #include <QFont>
 #include <QTextCursor>
-#include <QPlainTextEdit>
+#include <QTextEdit>
 #include <QLineEdit>
 #include <QRegularExpression>
 
@@ -14,15 +14,15 @@ struct TextSearchContext {
     QAction* wholeWordsAct = nullptr;
     QAction* regexAct = nullptr;
     QLineEdit* lineEditSearch = nullptr;
-    QPlainTextEdit* editor = nullptr;
+    QTextEdit* editor = nullptr;
 };
 
 class Text {
 
 public:
-    Text(QPlainTextEdit* plainTextEdit, const TextSearchContext& searchCtx, QLineEdit* replaceLineEdit);
+    Text(QTextEdit* textEdit, const TextSearchContext& searchCtx, QLineEdit* replaceLineEdit);
 
-    void setEditor(QPlainTextEdit* editor);
+    void setEditor(QTextEdit* editor);
 
     void copy();
     void paste();
@@ -51,11 +51,22 @@ public:
     void zoomOut(int range);
     void zoomReset();
 
+    // styles
+    void toggleBold();
+    void toggleItalic();
+    void toggleUnderline();
+    void toggleStrikeOut();
+
+    bool isBold(QTextCharFormat fmt);
+    bool isItalic(QTextCharFormat fmt);
+    bool isUnderline(QTextCharFormat fmt);
+    bool isStrikeOut(QTextCharFormat fmt);
+
 private:
     QTextCursor find(bool backward);
-    bool isPlainTextEditSet();
+    bool isTextEditSet();
 
-    QPlainTextEdit* m_plainText = nullptr;
+    QTextEdit* m_textEdit = nullptr;
     TextSearchContext m_textSearchCtx;
     QLineEdit* m_replaceLineEdit = nullptr;
 };

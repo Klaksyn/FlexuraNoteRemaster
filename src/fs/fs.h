@@ -3,7 +3,7 @@
 #include <QString>
 #include <QWidget>
 #include <QTabWidget>
-#include <QPlainTextEdit>
+#include <QTextEdit>
 #include <QMap>
 
 #include "../infobar/infobar.h"
@@ -12,12 +12,14 @@
 
 class FS {
 public:
-    FS(QWidget* parent, HandleTabs* handleTabs, QPlainTextEdit* plainTextEdit, InfoBar* infoBar);
+    FS(QWidget* parent, HandleTabs* handleTabs, QTextEdit* textEdit, InfoBar* infoBar);
 
     void openFile();
 
     void saveFile();
+    void saveMarkdownFile(const QString& filePath);
     void saveAsFile();
+
     void openInFileExplorer(const QString& filePath);
 
     QString getFullPath(int currentTab);
@@ -28,7 +30,7 @@ protected:
 
 private:
     QWidget* parent = nullptr;
-    QPlainTextEdit* plainTextEdit = nullptr;
+    QTextEdit* textEdit = nullptr;
     HandleTabs* handleTabs = nullptr;
     InfoBar* infoBar = nullptr;
 
