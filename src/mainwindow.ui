@@ -518,7 +518,7 @@
     <iconset theme="QIcon::ThemeIcon::GoPrevious"/>
    </property>
    <property name="text">
-    <string>Find earlier</string>
+    <string>Find previous</string>
    </property>
    <property name="shortcut">
     <string>F2</string>

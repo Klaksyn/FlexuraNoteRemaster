@@ -69,6 +69,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         src/text/text.h src/text/text.cpp
         src/infobar/infobar.h src/infobar/infobar.cpp
         src/json/json.h src/json/json.cpp
+        src/time/time.h src/time/time.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

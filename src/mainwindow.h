@@ -4,6 +4,7 @@
 #include "fs/fs.h"
 #include "text/text.h"
 #include "infobar/infobar.h"
+#include "time/time.h"
 
 #include <QMainWindow>
 #include <QShortcut>
@@ -104,6 +105,18 @@ private slots:
     void on_btnUnderline_triggered();
 
     void on_btnStrikeOut_triggered();
+
+    void on_actionAlignLeftIcon_triggered();
+
+    void on_actionAlignCenterIcon_triggered();
+
+    void on_actionAlignRightIcon_triggered();
+
+    void on_actionDate_and_time_triggered();
+
+    void on_actionFind_next_triggered();
+
+    void on_actionFind_earlier_triggered();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

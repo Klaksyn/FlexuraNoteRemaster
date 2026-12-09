@@ -358,10 +358,18 @@ void MainWindow::on_btnFindNextSearch_clicked()
 {
     text->findNext();
 }
+void MainWindow::on_actionFind_next_triggered()
+{
+    on_btnFindNextSearch_clicked();
+}
 
 void MainWindow::on_btnFindPreviousSearch_clicked()
 {
     text->findPrevious();
+}
+void MainWindow::on_actionFind_earlier_triggered()
+{
+    on_btnFindPreviousSearch_clicked();
 }
 
 
@@ -390,6 +398,10 @@ void MainWindow::on_btnReplaceEverything_clicked()
     text->replaceAll(ui->lineEditSearch->text(), ui->lineEditReplaceOn->text());
 }
 
+void MainWindow::on_actionDate_and_time_triggered()
+{
+    ui->textEdit->insertPlainText(Time::getCurrentDateAndTime());
+}
 
 //=========================================
 //                  Zoom
@@ -435,4 +447,25 @@ void MainWindow::on_btnStrikeOut_triggered()
 {
     text->toggleStrikeOut();
 }
+
+// Algnments
+void MainWindow::on_actionAlignLeftIcon_triggered()
+{
+    text->alignLeft();
+}
+
+void MainWindow::on_actionAlignCenterIcon_triggered()
+{
+    text->alignCenter();
+}
+
+
+void MainWindow::on_actionAlignRightIcon_triggered()
+{
+    text->alignRight();
+}
+
+
+
+
 

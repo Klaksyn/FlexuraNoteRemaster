@@ -62,6 +62,10 @@ public:
     bool isUnderline(QTextCharFormat fmt);
     bool isStrikeOut(QTextCharFormat fmt);
 
+    void alignRight();
+    void alignLeft();
+    void alignCenter();
+
 private:
     QTextCursor find(bool backward);
     bool isTextEditSet();

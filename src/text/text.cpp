@@ -368,3 +368,30 @@ bool Text::isUnderline(QTextCharFormat fmt) {
 bool Text::isStrikeOut(QTextCharFormat fmt) {
     return fmt.fontStrikeOut();
 }
+
+void Text::alignRight() {
+    QTextCursor cursor = m_textEdit->textCursor();
+    QTextBlockFormat blockFormat = cursor.blockFormat();
+
+    blockFormat.setAlignment(Qt::AlignRight);
+    cursor.setBlockFormat(blockFormat);
+    m_textEdit->setTextCursor(cursor);
+}
+
+void Text::alignLeft() {
+    QTextCursor cursor = m_textEdit->textCursor();
+    QTextBlockFormat blockFormat = cursor.blockFormat();
+
+    blockFormat.setAlignment(Qt::AlignLeft);
+    cursor.setBlockFormat(blockFormat);
+    m_textEdit->setTextCursor(cursor);
+}
+
+void Text::alignCenter() {
+    QTextCursor cursor = m_textEdit->textCursor();
+    QTextBlockFormat blockFormat = cursor.blockFormat();
+
+    blockFormat.setAlignment(Qt::AlignCenter);
+    cursor.setBlockFormat(blockFormat);
+    m_textEdit->setTextCursor(cursor);
+}
