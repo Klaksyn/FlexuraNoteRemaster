@@ -16,6 +16,9 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_main">
     <item>
+     <widget class="QFontComboBox" name="fontComboBox"/>
+    </item>
+    <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
        <number>0</number>
@@ -830,6 +833,9 @@
    </property>
   </action>
   <action name="actionFontSizeIcon">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="icon">
     <iconset resource="../resources.qrc">
      <normaloff>:/res/UI/icons/font_size.png</normaloff>:/res/UI/icons/font_size.png</iconset>

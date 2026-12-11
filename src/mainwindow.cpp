@@ -7,6 +7,7 @@
 #include <QStatusBar>
 #include <QTabBar>
 #include <QRegularExpression>
+#include <QFontComboBox>
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
@@ -40,9 +41,10 @@ MainWindow::MainWindow(QWidget *parent)
     // Checking the movement of tabs
     connect(ui->tabWidget->tabBar(), &QTabBar::tabMoved, this, &MainWindow::onTabMoved);
 
-    // setting find / replace text edit
+    // init find && replace text edit && fontComboBox
     ui->searchWidget->hide();
     ui->replaceWidget->hide();
+    ui->fontComboBox->hide();
 
     // path event
     ui->pathLabel->installEventFilter(this);
@@ -139,6 +141,13 @@ MainWindow::MainWindow(QWidget *parent)
     QShortcut* zoomResetShortCut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_0), this);
     connect(zoomResetShortCut, &QShortcut::activated, this, [this]() { textFormatter->zoomReset();
             JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
+
+    //==================
+    // font
+    //==================
+    connect(ui->fontComboBox, &QFontComboBox::currentFontChanged, this, [this](const QFont& font){
+        textFormatter->setFontFamily(font.family());
+    });
 }
 
 MainWindow::~MainWindow()
@@ -474,6 +483,12 @@ void MainWindow::on_actionAlignRightIcon_triggered()
 // font
 void MainWindow::on_actionFontSizeIcon_triggered()
 {
+    if (ui->fontComboBox->isHidden()) {
+        ui->fontComboBox->show();
+        return;
+    }
 
+
+    ui->fontComboBox->hide();
 }
 

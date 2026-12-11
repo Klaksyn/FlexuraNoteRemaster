@@ -11,6 +11,9 @@ public:
 
     void setEditor(QTextEdit* editor);
 
+    //helpers
+    bool isTextSelected();
+
     int getCurrentZoomValue();
     void setPointSizeZoom(int size);
     void zoomIn(int range);
@@ -33,7 +36,7 @@ public:
     void alignCenter();
 
     // font
-    void changeFont();
+    void setFontFamily(const QString& family);
 
 private:
     bool isTextEditSet();

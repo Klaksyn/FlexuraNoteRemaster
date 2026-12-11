@@ -4,6 +4,7 @@
 
 #include <QString>
 #include <QFont>
+#include <QFontDialog>
 #include <QTextCursor>
 #include <QTextEdit>
 #include <QLineEdit>
@@ -15,6 +16,13 @@ TextFormatter::TextFormatter() = default;
 
 void TextFormatter::setEditor(QTextEdit* editor) {
     m_textEdit = editor;
+}
+
+//==================================================
+//                      Zoom
+//==================================================
+bool TextFormatter::isTextSelected() {
+    return m_textEdit->textCursor().hasSelection();
 }
 
 bool TextFormatter::isTextEditSet() {
@@ -31,9 +39,16 @@ bool TextFormatter::isTextEditSet() {
 //                      Zoom
 //==================================================
 int TextFormatter::getCurrentZoomValue() {
-    if (!isTextEditSet()) return 0;
+    if (!isTextEditSet()) return -1;
 
-    return m_textEdit->font().pointSize();
+    int size = m_textEdit->font().pointSize();
+
+    if (size <= 0) {
+        // If the font is specified in pixels, we take the actual size in points
+        size = m_textEdit->fontInfo().pointSize();
+    }
+
+    return size;
 }
 
 void TextFormatter::setPointSizeZoom(int size) {
@@ -50,7 +65,7 @@ void TextFormatter::zoomIn(int range) {
     int currentSize = getCurrentZoomValue();
     if (currentSize <= 0) return;
 
-    m_textEdit->zoomIn(range);
+    m_textEdit->zoomIn(currentSize + range);
 }
 
 void TextFormatter::zoomOut(int range) {
@@ -59,7 +74,7 @@ void TextFormatter::zoomOut(int range) {
     int currentSize = getCurrentZoomValue();
     if (currentSize <= 0) return;
 
-    m_textEdit->zoomOut(range);
+    m_textEdit->zoomOut(currentSize - range);
 
 }
 
@@ -162,3 +177,20 @@ void TextFormatter::alignCenter() {
     m_textEdit->setTextCursor(cursor);
 }
 
+//==================================================
+//                      Font
+//==================================================
+void TextFormatter::setFontFamily(const QString& family) {
+    if (!m_textEdit) return;
+
+    QTextCharFormat fmt;
+    fmt.setFontFamily(family);
+
+    QTextCursor cursor = m_textEdit->textCursor();
+
+    if (!isTextSelected())
+        cursor.select(QTextCursor::Document);
+
+    cursor.mergeCharFormat(fmt);
+    m_textEdit->mergeCurrentCharFormat(fmt);
+}
