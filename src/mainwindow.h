@@ -2,13 +2,15 @@
 
 #include "tabs/handletabs.h"
 #include "fs/fs.h"
-#include "text/text.h"
+#include "text/textsearcher.h"
+#include "text/textformatter.h"
 #include "infobar/infobar.h"
 #include "time/time.h"
 
 #include <QMainWindow>
 #include <QShortcut>
 #include <QKeySequence>
+#include <QTextEdit>
 #include <QKeyEvent>
 #include <QMenu>
 #include <QEvent>
@@ -118,15 +120,20 @@ private slots:
 
     void on_actionFind_earlier_triggered();
 
+    void on_actionFontSizeIcon_triggered();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool keyPressEvent(QObject *watched, QKeyEvent *event);
 
 private:
     Ui::MainWindow *ui;
+    QTextEdit* textEdit = nullptr;
+
     std::unique_ptr<HandleTabs> handleTabs;
     std::unique_ptr<FS> fs;
-    std::unique_ptr<Text> text;
+    std::unique_ptr<TextSearcher> textSearcher;
+    std::unique_ptr<TextFormatter> textFormatter;
 
     InfoBar infoBar;
 

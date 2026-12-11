@@ -10,12 +10,10 @@
 
 FS::FS(QWidget* parent,
        HandleTabs* handleTabs,
-       QTextEdit* textEdit,
        InfoBar* infoBar) {
 
     this->parent = parent;
     this->handleTabs = handleTabs;
-    this->textEdit = textEdit;
     this->infoBar = infoBar;
 }
 

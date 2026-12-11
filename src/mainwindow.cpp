@@ -24,11 +24,13 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    textEdit = ui->textEdit;
 
     ui->tabWidget->setTabsClosable(true);
 
     handleTabs = std::make_unique<HandleTabs>(ui->tabWidget, &infoBar);
-    fs = std::make_unique<FS>(this, handleTabs.get(), ui->textEdit, &infoBar);
+    fs = std::make_unique<FS>(this, handleTabs.get(), &infoBar);
+    textFormatter = std::make_unique<TextFormatter>();
 
     Alerts::setDefaultParent(this);
 
@@ -52,45 +54,50 @@ MainWindow::MainWindow(QWidget *parent)
     //-----------------------------------------------------------
     // search menu
     //-----------------------------------------------------------
-    TextSearchContext searchCtx;
-    searchCtx.searchWidget = ui->searchWidget;
-    searchCtx.searchMenu = new QMenu(this);
-    searchCtx.lineEditSearch = ui->lineEditSearch;
-    searchCtx.editor = handleTabs->getCurrentEditor();
+    TextSearcherContext searcherCtx;
+    searcherCtx.searchWidget = ui->searchWidget;
+    searcherCtx.searchMenu = new QMenu(this);
+    searcherCtx.lineEditSearch = ui->lineEditSearch;
+    searcherCtx.editor = handleTabs->getCurrentEditor();
 
-    searchCtx.caseSensitiveAct = searchCtx.searchMenu->addAction("Case sensitive");
-    searchCtx.caseSensitiveAct->setCheckable(true);
+    searcherCtx.caseSensitiveAct = searcherCtx.searchMenu->addAction("Case sensitive");
+    searcherCtx.caseSensitiveAct->setCheckable(true);
 
-    searchCtx.wholeWordsAct = searchCtx.searchMenu->addAction("Only whole words");
-    searchCtx.wholeWordsAct->setCheckable(true);
+    searcherCtx.wholeWordsAct = searcherCtx.searchMenu->addAction("Only whole words");
+    searcherCtx.wholeWordsAct->setCheckable(true);
 
-    searchCtx.regexAct = searchCtx.searchMenu->addAction("Use regular expression");
-    searchCtx.regexAct->setCheckable(true);
+    searcherCtx.regexAct = searcherCtx.searchMenu->addAction("Use regular expression");
+    searcherCtx.regexAct->setCheckable(true);
 
-    text = std::make_unique<Text>(ui->textEdit, searchCtx, ui->lineEditReplaceOn);
-    auto highlightFoundTextSlot = [this]() { text->highlighAllFoundText(); };
+    textSearcher = std::make_unique<TextSearcher>(searcherCtx);
+
+    auto highlightFoundTextSlot = [this]() { textSearcher->highlighAllFoundText(); };
+
+    textSearcher->setEditor(handleTabs->getCurrentEditor());
+    textFormatter->setEditor(handleTabs->getCurrentEditor());
+
     // getting the zoom value at startup
-    text->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
+    textFormatter->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
 
-    connect(searchCtx.caseSensitiveAct, &QAction::toggled, this, highlightFoundTextSlot);
-    connect(searchCtx.wholeWordsAct, &QAction::toggled, this, highlightFoundTextSlot);
-    connect(searchCtx.regexAct, &QAction::toggled, this, highlightFoundTextSlot);
+    connect(searcherCtx.caseSensitiveAct, &QAction::toggled, this, highlightFoundTextSlot);
+    connect(searcherCtx.wholeWordsAct, &QAction::toggled, this, highlightFoundTextSlot);
+    connect(searcherCtx.regexAct, &QAction::toggled, this, highlightFoundTextSlot);
     //-----------------------------------------------------------
 
     // search
     connect(ui->lineEditSearch, &QLineEdit::returnPressed, ui->btnFindNextSearch, &QPushButton::click);
     connect(ui->lineEditSearch, &QLineEdit::textChanged, this, highlightFoundTextSlot);
-    connect(ui->textEdit, &QTextEdit::textChanged, this, highlightFoundTextSlot);
+    connect(textEdit, &QTextEdit::textChanged, this, highlightFoundTextSlot);
 
     // btns styles
     QTextEdit* editor = handleTabs->getCurrentEditor();
 
     connect(handleTabs.get(), &HandleTabs::editorCreated, this, [this](QTextEdit *editor) {
         auto updateButtons = [this](const QTextCharFormat& fmt) {
-            ui->btnBold->setChecked(text->isBold(fmt));
-            ui->btnItalic->setChecked(text->isItalic(fmt));
-            ui->btnUnderline->setChecked(text->isUnderline(fmt));
-            ui->btnStrikeOut->setChecked(text->isStrikeOut(fmt));
+            ui->btnBold->setChecked(textFormatter->isBold(fmt));
+            ui->btnItalic->setChecked(textFormatter->isItalic(fmt));
+            ui->btnUnderline->setChecked(textFormatter->isUnderline(fmt));
+            ui->btnStrikeOut->setChecked(textFormatter->isStrikeOut(fmt));
         };
 
         connect(editor, &QTextEdit::currentCharFormatChanged, this, updateButtons);
@@ -104,9 +111,9 @@ MainWindow::MainWindow(QWidget *parent)
     });
 
 
-    ui->btnSettingSearch->setMenu(searchCtx.searchMenu);
-    ui->textEdit->installEventFilter(this);
-    ui->textEdit->viewport()->installEventFilter(this);
+    ui->btnSettingSearch->setMenu(searcherCtx.searchMenu);
+    handleTabs->getCurrentEditor()->installEventFilter(this);
+    handleTabs->getCurrentEditor()->viewport()->installEventFilter(this);
     ui->lineEditSearch->installEventFilter(this);
 
     // hotkey managment
@@ -120,18 +127,18 @@ MainWindow::MainWindow(QWidget *parent)
     //==================
     QShortcut* zoomInShortCutOne = new QShortcut(QKeySequence::ZoomIn, this);
     QShortcut* zoomInShortCutTwo = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Equal), this);
-    connect(zoomInShortCutOne, &QShortcut::activated, this, [this]() { text->zoomIn(2);
-            JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());    });
-    connect(zoomInShortCutTwo, &QShortcut::activated, this, [this]() { text->zoomIn(2);
-            JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());    });
+    connect(zoomInShortCutOne, &QShortcut::activated, this, [this]() { textFormatter->zoomIn(2);
+            JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
+    connect(zoomInShortCutTwo, &QShortcut::activated, this, [this]() { textFormatter->zoomIn(2);
+            JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
 
     QShortcut* zoomOutShortCut = new QShortcut(QKeySequence::ZoomOut, this);
-    connect(zoomOutShortCut, &QShortcut::activated, this, [this]() { text->zoomOut(2);
-            JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());    });
+    connect(zoomOutShortCut, &QShortcut::activated, this, [this]() { textFormatter->zoomOut(2);
+            JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
 
     QShortcut* zoomResetShortCut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_0), this);
-    connect(zoomResetShortCut, &QShortcut::activated, this, [this]() { text->zoomReset();
-            JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());    });
+    connect(zoomResetShortCut, &QShortcut::activated, this, [this]() { textFormatter->zoomReset();
+            JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
 }
 
 MainWindow::~MainWindow()
@@ -158,11 +165,11 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
 
         if (wheelEvent->modifiers() & Qt::ControlModifier) {
             if (wheelEvent->angleDelta().y() > 0) {
-                text->zoomIn(1);
-                JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
+                textFormatter->zoomIn(1);
+                JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());
             } else if (wheelEvent->angleDelta().y() < 0) {
-                text->zoomOut(1);
-                JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
+                textFormatter->zoomOut(1);
+                JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());
             }
 
             wheelEvent->accept();
@@ -174,7 +181,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
 }
 
 bool MainWindow::keyPressEvent(QObject *watched, QKeyEvent *event) {
-    if ((watched == ui->lineEditSearch || watched == ui->textEdit) && event->type() == QEvent::KeyPress) {
+    if ((watched == ui->lineEditSearch || watched == textEdit) && event->type() == QEvent::KeyPress) {
         QKeyEvent *keyEvent = static_cast<QKeyEvent*>(event);
 
 
@@ -207,8 +214,7 @@ void MainWindow::onTabChanged(int indexTab) {
     QTextEdit* editor = handleTabs->getCurrentEditor();
     if (!editor) return;
 
-    text->setEditor(editor);
-    text->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
+    textFormatter->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
 
     if (!editor->property("isSearchConnected").toBool()) {
         editor->setProperty("isSearchConnected", true);
@@ -216,15 +222,15 @@ void MainWindow::onTabChanged(int indexTab) {
         editor->viewport()->installEventFilter(this);
 
         connect(editor, &QTextEdit::textChanged, this, [this]() {
-            text->highlighAllFoundText();
+            textSearcher->highlighAllFoundText();
         });
 
     }
 
     if (ui->searchWidget->isVisible()) {
-        text->highlighAllFoundText();
+        textSearcher->highlighAllFoundText();
     } else {
-        text->clearExtraSelection();
+        textSearcher->clearExtraSelection();
     }
 }
 
@@ -282,7 +288,7 @@ void MainWindow::on_actionSaveAsFileIcon_triggered() {
 //                          Work with text
 //==========================================================
 void MainWindow::on_actionCopy_triggered() {
-    text->copy();
+    textEdit->copy();
 }
 void MainWindow::on_actionCopyTextIcon_triggered() {
     on_actionCopy_triggered();
@@ -290,7 +296,7 @@ void MainWindow::on_actionCopyTextIcon_triggered() {
 
 
 void MainWindow::on_actionPaste_triggered() {
-    text->paste();
+    textEdit->paste();
 }
 void MainWindow::on_actionPasteTextIcon_triggered() {
     on_actionPaste_triggered();
@@ -298,7 +304,7 @@ void MainWindow::on_actionPasteTextIcon_triggered() {
 
 
 void MainWindow::on_actionCut_triggered() {
-    text->cut();
+    textEdit->cut();
 }
 void MainWindow::on_actionCutTextIcon_triggered() {
     on_actionCut_triggered();
@@ -306,7 +312,7 @@ void MainWindow::on_actionCutTextIcon_triggered() {
 
 
 void MainWindow::on_actionUndo_triggered() {
-    text->undo();
+    textEdit->undo();
 }
 void MainWindow::on_actionUndoIcon_triggered() {
     on_actionUndo_triggered();
@@ -314,7 +320,7 @@ void MainWindow::on_actionUndoIcon_triggered() {
 
 
 void MainWindow::on_actionRedo_triggered() {
-    text->redo();
+    textEdit->redo();
 }
 void MainWindow::on_actionRedoIcon_triggered() {
     on_actionRedo_triggered();
@@ -322,14 +328,14 @@ void MainWindow::on_actionRedoIcon_triggered() {
 
 
 void MainWindow::on_actionSelect_all_triggered() {
-    text->selectAll();
+    textEdit->selectAll();
 }
 
 void MainWindow::on_actionDelete_all_triggered() {
     QString textQuest = "Are you sure you want to clear the text without recovery?";
 
     if (Alerts::questYesOrNo("Delete All Text", textQuest))
-        text->deleteAll();
+        textEdit->clear();
 }
 
 //=========================================
@@ -346,7 +352,7 @@ void MainWindow::on_actionFind_triggered()
 
     ui->searchWidget->hide();
     ui->replaceWidget->hide();
-    text->clearExtraSelection();
+    textSearcher->clearExtraSelection();
 }
 void MainWindow::on_actionFindIcon_triggered()
 {
@@ -356,7 +362,7 @@ void MainWindow::on_actionFindIcon_triggered()
 // Find
 void MainWindow::on_btnFindNextSearch_clicked()
 {
-    text->findNext();
+    textSearcher->findNext();
 }
 void MainWindow::on_actionFind_next_triggered()
 {
@@ -365,7 +371,7 @@ void MainWindow::on_actionFind_next_triggered()
 
 void MainWindow::on_btnFindPreviousSearch_clicked()
 {
-    text->findPrevious();
+    textSearcher->findPrevious();
 }
 void MainWindow::on_actionFind_earlier_triggered()
 {
@@ -390,17 +396,17 @@ void MainWindow::on_actionReplaceTextIcon_triggered()
 
 void MainWindow::on_btnReplaceNext_clicked()
 {
-    text->replaceNext(ui->lineEditSearch->text(), ui->lineEditReplaceOn->text());
+    textSearcher->replaceNext(ui->lineEditSearch->text(), ui->lineEditReplaceOn->text());
 }
 
 void MainWindow::on_btnReplaceEverything_clicked()
 {
-    text->replaceAll(ui->lineEditSearch->text(), ui->lineEditReplaceOn->text());
+    textSearcher->replaceAll(ui->lineEditSearch->text(), ui->lineEditReplaceOn->text());
 }
 
 void MainWindow::on_actionDate_and_time_triggered()
 {
-    ui->textEdit->insertPlainText(Time::getCurrentDateAndTime());
+    textEdit->insertPlainText(Time::getCurrentDateAndTime());
 }
 
 //=========================================
@@ -408,20 +414,20 @@ void MainWindow::on_actionDate_and_time_triggered()
 //=========================================
 void MainWindow::on_actionIncreseIcon_triggered()
 {
-    text->zoomIn(2);
-    JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
+    textFormatter->zoomIn(2);
+    JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());
 }
 
 void MainWindow::on_actionReduceIcon_triggered()
 {
-    text->zoomOut(2);
-    JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
+    textFormatter->zoomOut(2);
+    JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());
 }
 
 void MainWindow::on_actionZoom_reset_triggered()
 {
-    text->zoomReset();
-    JSON::saveDataToSetting("zoom", text->getCurrentZoomValue());
+    textFormatter->zoomReset();
+    JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());
 }
 
 
@@ -430,42 +436,44 @@ void MainWindow::on_actionZoom_reset_triggered()
 //=========================================
 void MainWindow::on_btnBold_triggered()
 {
-    text->toggleBold();
+    textFormatter->toggleBold();
 }
 
 void MainWindow::on_btnItalic_triggered()
 {
-    text->toggleItalic();
+    textFormatter->toggleItalic();
 }
 
 void MainWindow::on_btnUnderline_triggered()
 {
-    text->toggleUnderline();
+    textFormatter->toggleUnderline();
 }
 
 void MainWindow::on_btnStrikeOut_triggered()
 {
-    text->toggleStrikeOut();
+    textFormatter->toggleStrikeOut();
 }
 
 // Algnments
 void MainWindow::on_actionAlignLeftIcon_triggered()
 {
-    text->alignLeft();
+    textFormatter->alignLeft();
 }
 
 void MainWindow::on_actionAlignCenterIcon_triggered()
 {
-    text->alignCenter();
+    textFormatter->alignCenter();
 }
 
 
 void MainWindow::on_actionAlignRightIcon_triggered()
 {
-    text->alignRight();
+    textFormatter->alignRight();
 }
 
+// font
+void MainWindow::on_actionFontSizeIcon_triggered()
+{
 
-
-
+}
 

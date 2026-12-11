@@ -1,6 +1,5 @@
 #include "handletabs.h"
 #include "../fs/fileutils.h"
-#include "../text/text.h"
 
 #include <QVBoxLayout>
 #include <QTextEdit>

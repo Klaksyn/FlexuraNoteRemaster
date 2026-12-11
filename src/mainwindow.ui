@@ -186,6 +186,7 @@
      </property>
      <addaction name="actionWhite"/>
      <addaction name="actionDark"/>
+     <addaction name="actionSystem"/>
     </widget>
     <widget class="QMenu" name="menuLanguage">
      <property name="title">
@@ -934,6 +935,11 @@
   <action name="actionEN">
    <property name="text">
     <string>EN</string>
+   </property>
+  </action>
+  <action name="actionSystem">
+   <property name="text">
+    <string>System</string>
    </property>
   </action>
  </widget>

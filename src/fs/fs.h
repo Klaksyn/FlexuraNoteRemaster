@@ -12,7 +12,7 @@
 
 class FS {
 public:
-    FS(QWidget* parent, HandleTabs* handleTabs, QTextEdit* textEdit, InfoBar* infoBar);
+    FS(QWidget* parent, HandleTabs* handleTabs, InfoBar* infoBar);
 
     void openFile();
 
