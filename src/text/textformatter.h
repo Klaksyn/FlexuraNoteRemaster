@@ -2,12 +2,13 @@
 
 #include <QTextCharFormat>
 #include <QTextEdit>
+#include <QObject>
 
-
-class TextFormatter
+class TextFormatter : public QObject
 {
+    Q_OBJECT
 public:
-    TextFormatter();
+    explicit TextFormatter();
 
     void setEditor(QTextEdit* editor);
 
@@ -15,7 +16,8 @@ public:
     bool isTextSelected();
 
     int getCurrentZoomValue();
-    void setPointSizeZoom(int size);
+    int stepForZoom(int range);
+    void setZoom(int range);
     void zoomIn(int range);
     void zoomOut(int range);
     void zoomReset();
@@ -38,14 +40,27 @@ public:
     // font
     void setFontFamily(const QString& family);
 
+    void setHeadingLevel(int level);
+    void toTitle();
+    void toSubtitle();
+    void toHeading();
+    void toSubheading();
+    void toSection();
+    void toSubsection();
+    void toMainText();
+
 private:
     bool isTextEditSet();
 
     static constexpr int DEFAULT_ZOOM = 12;
-    static constexpr int MAX_ZOOM = 70;
+    static constexpr int MAX_ZOOM = 80;
     static constexpr int MIN_ZOOM = 8;
 
     QTextEdit* m_textEdit = nullptr;
+
+signals:
+    void fontSizeChanged(int newSize);
+
 };
 
 

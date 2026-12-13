@@ -72,6 +72,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         src/time/time.h src/time/time.cpp
         src/text/textsearcher.h src/text/textsearcher.cpp
         src/text/textformatter.h src/text/textformatter.cpp
+        src/text/markdownhighlighter.h src/text/markdownhighlighter.cpp
 
     )
 # Define target properties for Android with Qt 6 as:

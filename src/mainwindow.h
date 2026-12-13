@@ -4,6 +4,7 @@
 #include "fs/fs.h"
 #include "text/textsearcher.h"
 #include "text/textformatter.h"
+#include "text/markdownhighlighter.h"
 #include "infobar/infobar.h"
 #include "time/time.h"
 
@@ -122,6 +123,8 @@ private slots:
 
     void on_actionFontSizeIcon_triggered();
 
+    void on_fontStyleComboBox_currentIndexChanged(int index);
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool keyPressEvent(QObject *watched, QKeyEvent *event);
@@ -134,6 +137,8 @@ private:
     std::unique_ptr<FS> fs;
     std::unique_ptr<TextSearcher> textSearcher;
     std::unique_ptr<TextFormatter> textFormatter;
+    std::unique_ptr<MarkdownHighlighter> markdownHighlighter;
+    void attachMarkdownHighlighter(QTextEdit* edit);
 
     InfoBar infoBar;
 

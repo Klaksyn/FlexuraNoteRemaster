@@ -33,6 +33,10 @@ MainWindow::MainWindow(QWidget *parent)
     fs = std::make_unique<FS>(this, handleTabs.get(), &infoBar);
     textFormatter = std::make_unique<TextFormatter>();
 
+    attachMarkdownHighlighter(textEdit);
+    markdownHighlighter = std::make_unique<MarkdownHighlighter>(textEdit->document());
+
+
     Alerts::setDefaultParent(this);
 
     connect(ui->tabWidget, &QTabWidget::tabCloseRequested, this, &MainWindow::onTabCloseRequested);
@@ -45,6 +49,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->searchWidget->hide();
     ui->replaceWidget->hide();
     ui->fontComboBox->hide();
+    ui->fontStyleComboBox->hide();
 
     // path event
     ui->pathLabel->installEventFilter(this);
@@ -79,7 +84,7 @@ MainWindow::MainWindow(QWidget *parent)
     textFormatter->setEditor(handleTabs->getCurrentEditor());
 
     // getting the zoom value at startup
-    textFormatter->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
+    textFormatter->setZoom(JSON::getValueFromSetting("zoom").toInt());
 
     connect(searcherCtx.caseSensitiveAct, &QAction::toggled, this, highlightFoundTextSlot);
     connect(searcherCtx.wholeWordsAct, &QAction::toggled, this, highlightFoundTextSlot);
@@ -95,6 +100,8 @@ MainWindow::MainWindow(QWidget *parent)
     QTextEdit* editor = handleTabs->getCurrentEditor();
 
     connect(handleTabs.get(), &HandleTabs::editorCreated, this, [this](QTextEdit *editor) {
+        attachMarkdownHighlighter(editor);
+
         auto updateButtons = [this](const QTextCharFormat& fmt) {
             ui->btnBold->setChecked(textFormatter->isBold(fmt));
             ui->btnItalic->setChecked(textFormatter->isItalic(fmt));
@@ -148,11 +155,27 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->fontComboBox, &QFontComboBox::currentFontChanged, this, [this](const QFont& font){
         textFormatter->setFontFamily(font.family());
     });
+
 }
 
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::attachMarkdownHighlighter(QTextEdit* edit)
+{
+    if (!edit || edit->property("hasMdHighlighter").toBool())
+        return; // already attached
+    edit->setProperty("hasMdHighlighter", true);
+
+    // Owned by the document, so no smart pointer needed
+    auto* highlighter = new MarkdownHighlighter(edit->document());
+
+    connect(edit, &QTextEdit::cursorPositionChanged, highlighter, [edit, highlighter]() {
+        highlighter->setActiveBlock(edit->textCursor().blockNumber());
+    });
+    highlighter->setActiveBlock(edit->textCursor().blockNumber());
 }
 
 bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
@@ -220,10 +243,13 @@ void MainWindow::onTabChanged(int indexTab) {
     infoBar.setCurrentTab(indexTab);
     ui->pathLabel->setText(infoBar.getCurrentTabPath());
 
+    textFormatter->setEditor(handleTabs->getCurrentEditor());
+    textSearcher->setEditor(handleTabs->getCurrentEditor());
+
     QTextEdit* editor = handleTabs->getCurrentEditor();
     if (!editor) return;
 
-    textFormatter->setPointSizeZoom(JSON::getValueFromSetting("zoom").toInt());
+    textFormatter->setZoom(JSON::getValueFromSetting("zoom").toInt());
 
     if (!editor->property("isSearchConnected").toBool()) {
         editor->setProperty("isSearchConnected", true);
@@ -485,10 +511,27 @@ void MainWindow::on_actionFontSizeIcon_triggered()
 {
     if (ui->fontComboBox->isHidden()) {
         ui->fontComboBox->show();
+        ui->fontStyleComboBox->show();
         return;
     }
 
 
     ui->fontComboBox->hide();
+    ui->fontStyleComboBox->hide();
+}
+
+
+void MainWindow::on_fontStyleComboBox_currentIndexChanged(int index)
+{
+    switch (index) {
+    case 0:
+        textFormatter->toTitle();
+        ui->fontStyleComboBox->setCurrentIndex(-1);
+        break;
+    case 1:
+        textFormatter->toSubtitle();
+        ui->fontStyleComboBox->setCurrentIndex(-1);
+        break;
+    }
 }
 

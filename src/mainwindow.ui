@@ -16,7 +16,76 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_main">
     <item>
-     <widget class="QFontComboBox" name="fontComboBox"/>
+     <widget class="QWidget" name="horizontalWidget" native="true">
+      <layout class="QHBoxLayout" name="fontWidget">
+       <item>
+        <widget class="QFontComboBox" name="fontComboBox"/>
+       </item>
+       <item>
+        <widget class="QComboBox" name="fontStyleComboBox">
+         <property name="maximumSize">
+          <size>
+           <width>300</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="editable">
+          <bool>false</bool>
+         </property>
+         <property name="currentText">
+          <string/>
+         </property>
+         <property name="currentIndex">
+          <number>-1</number>
+         </property>
+         <property name="maxVisibleItems">
+          <number>7</number>
+         </property>
+         <property name="maxCount">
+          <number>7</number>
+         </property>
+         <property name="placeholderText">
+          <string>H1</string>
+         </property>
+         <item>
+          <property name="text">
+           <string>Title</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>Subtitle</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>Heading</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>Subheading</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>Section</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>Subsection</string>
+          </property>
+         </item>
+         <item>
+          <property name="text">
+           <string>Main Text</string>
+          </property>
+         </item>
+        </widget>
+       </item>
+      </layout>
+     </widget>
     </item>
     <item>
      <widget class="QTabWidget" name="tabWidget">
@@ -198,6 +267,13 @@
      <addaction name="actionRU"/>
      <addaction name="actionEN"/>
     </widget>
+    <widget class="QMenu" name="menuShow_html_code">
+     <property name="title">
+      <string>Show</string>
+     </property>
+     <addaction name="actionhtml_code"/>
+     <addaction name="actionmarkdown_code"/>
+    </widget>
     <addaction name="actionLine_break"/>
     <addaction name="actionAuto_save"/>
     <addaction name="actionTooldBar"/>
@@ -207,7 +283,7 @@
     <addaction name="actionZoom_reset"/>
     <addaction name="actionReset_text_settings"/>
     <addaction name="separator"/>
-    <addaction name="actionShow_html_code"/>
+    <addaction name="menuShow_html_code"/>
     <addaction name="separator"/>
     <addaction name="menuLanguage"/>
    </widget>
@@ -483,14 +559,6 @@
   <action name="actionReset_text_settings">
    <property name="text">
     <string>Reset text settings</string>
-   </property>
-  </action>
-  <action name="actionShow_html_code">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Show html code</string>
    </property>
   </action>
   <action name="actionGitHub">
@@ -946,6 +1014,22 @@
   <action name="actionSystem">
    <property name="text">
     <string>System</string>
+   </property>
+  </action>
+  <action name="actionhtml_code">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>html code</string>
+   </property>
+  </action>
+  <action name="actionmarkdown_code">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>markdown code</string>
    </property>
   </action>
  </widget>

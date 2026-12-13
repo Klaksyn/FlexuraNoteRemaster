@@ -9,8 +9,6 @@
 #include <QTextEdit>
 #include <QLineEdit>
 #include <QRegularExpression>
-#include <QObject>
-
 
 TextFormatter::TextFormatter() = default;
 
@@ -18,9 +16,7 @@ void TextFormatter::setEditor(QTextEdit* editor) {
     m_textEdit = editor;
 }
 
-//==================================================
-//                      Zoom
-//==================================================
+
 bool TextFormatter::isTextSelected() {
     return m_textEdit->textCursor().hasSelection();
 }
@@ -51,35 +47,43 @@ int TextFormatter::getCurrentZoomValue() {
     return size;
 }
 
-void TextFormatter::setPointSizeZoom(int size) {
+int TextFormatter::stepForZoom(int range) {
+    if (!isTextEditSet()) return -1;
+
+    return (range >= 120) ? (range / 120) : qMax(1, qAbs(range));
+}
+
+void TextFormatter::setZoom(int range) {
     if (!isTextEditSet()) return;
 
-    QFont font = m_textEdit->font();
-    font.setPointSize(qBound(MIN_ZOOM, size, MAX_ZOOM));
-    m_textEdit->setFont(font);
+    int boundedRange = qBound(MIN_ZOOM, range, MAX_ZOOM);
+    int delta = boundedRange - DEFAULT_ZOOM;
+
+    if (delta > 0) m_textEdit->zoomIn(delta);
+    else if (delta < 0) zoomOut(-delta);
+
 }
 
 void TextFormatter::zoomIn(int range) {
     if (!isTextEditSet()) return;
+    if (getCurrentZoomValue() + stepForZoom(range) > MAX_ZOOM) return;
 
-    int currentSize = getCurrentZoomValue();
-    if (currentSize <= 0) return;
+    m_textEdit->zoomIn(stepForZoom(range));
 
-    m_textEdit->zoomIn(currentSize + range);
 }
 
 void TextFormatter::zoomOut(int range) {
     if (!isTextEditSet()) return;
+    if (getCurrentZoomValue() - stepForZoom(range) < MIN_ZOOM) return;
 
-    int currentSize = getCurrentZoomValue();
-    if (currentSize <= 0) return;
-
-    m_textEdit->zoomOut(currentSize - range);
-
+    m_textEdit->zoomOut(stepForZoom(range));
 }
 
 void TextFormatter::zoomReset() {
-    setPointSizeZoom(DEFAULT_ZOOM);
+    if (!isTextEditSet()) return;
+
+    if (getCurrentZoomValue()) m_textEdit->zoomOut(getCurrentZoomValue());
+    else m_textEdit->zoomIn(-getCurrentZoomValue());
 }
 
 //==================================================
@@ -181,7 +185,7 @@ void TextFormatter::alignCenter() {
 //                      Font
 //==================================================
 void TextFormatter::setFontFamily(const QString& family) {
-    if (!m_textEdit) return;
+    if (!isTextEditSet()) return;
 
     QTextCharFormat fmt;
     fmt.setFontFamily(family);
@@ -193,4 +197,57 @@ void TextFormatter::setFontFamily(const QString& family) {
 
     cursor.mergeCharFormat(fmt);
     m_textEdit->mergeCurrentCharFormat(fmt);
+}
+
+void TextFormatter::setHeadingLevel(int level) {
+    if (!isTextEditSet()) return;
+
+    QTextCursor cursor = m_textEdit->textCursor();
+    cursor.beginEditBlock();
+
+    if (!isTextSelected()) {
+        cursor.select(QTextCursor::Document);
+    }
+
+    int startPos = cursor.selectionStart();
+    int endPos = cursor.selectionEnd();
+
+    // Expand selection to cover full lines from start to end
+    cursor.setPosition(startPos);
+    cursor.movePosition(QTextCursor::StartOfBlock);
+    int blockStart = cursor.position();
+
+    cursor.setPosition(endPos);
+    cursor.movePosition(QTextCursor::EndOfBlock);
+    int blockEnd = cursor.position();
+
+    cursor.setPosition(blockStart);
+    cursor.setPosition(blockEnd, QTextCursor::KeepAnchor);
+
+    QStringList lines = cursor.selectedText().split(QChar::ParagraphSeparator);
+    QString prefix = (level >= 1 && level <= 6) ? (QString(level, '#') + " ") : "";
+
+    for (QString &line : lines) {
+        // Strip any existing leading '#' markers
+        line.remove(QRegularExpression("^#{1,6}\\s*"));
+        if (!line.trimmed().isEmpty() && !prefix.isEmpty()) {
+            line.prepend(prefix);
+        }
+    }
+
+    cursor.insertText(lines.join("\n"));
+    cursor.endEditBlock();
+
+}
+
+void TextFormatter::toTitle() {
+    if (!isTextEditSet())  return;
+
+    setHeadingLevel(1);
+}
+
+void TextFormatter::toSubtitle() {
+    if (!isTextEditSet()) return;
+
+    setHeadingLevel(2);
 }

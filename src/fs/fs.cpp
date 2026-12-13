@@ -84,13 +84,14 @@ void FS::openInFileExplorer(const QString &filePath) {
 //==========================================================
 void FS::saveFile() {
     QString text = handleTabs->getCurrentEditor()->toPlainText();
+    QString currentPath = infoBar->getPath(handleTabs->getIndexCurrentTab());
 
-    if (infoBar->getPath(handleTabs->getIndexCurrentTab()) == "none") {
+    if (currentPath == "none") {
         saveAsFile();
         return;
     }
 
-    QFile file(infoBar->getPath(handleTabs->getIndexCurrentTab()));
+    QFile file(currentPath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         //Alerts::critical("ERROR", "Could not open file for writing!");
         return;
@@ -131,13 +132,11 @@ void FS::saveAsFile() {
     }
 
     QString fileExtension = FileUtils::getFileExtension(filePath);
-    if (fileExtension == "md" || fileExtension == "markdown") {
-        saveMarkdownFile(filePath);
-    } else {
-        QTextStream out(&file);
-        out << text;
-        file.close();
-    }
+
+    QTextStream out(&file);
+    out << text;
+    file.close();
+
 
     handleTabs->setNameTab(handleTabs->getIndexCurrentTab(), FileUtils::getFileName(filePath));
     infoBar->setPath(filePath, handleTabs->getIndexCurrentTab());
