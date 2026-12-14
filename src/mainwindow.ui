@@ -16,8 +16,8 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout_main">
     <item>
-     <widget class="QWidget" name="horizontalWidget" native="true">
-      <layout class="QHBoxLayout" name="fontWidget">
+     <widget class="QWidget" name="fontWidget" native="true">
+      <layout class="QHBoxLayout">
        <item>
         <widget class="QFontComboBox" name="fontComboBox"/>
        </item>

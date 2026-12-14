@@ -8,6 +8,7 @@
 #include <QTabBar>
 #include <QRegularExpression>
 #include <QFontComboBox>
+#include <QTimer>
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
@@ -33,10 +34,6 @@ MainWindow::MainWindow(QWidget *parent)
     fs = std::make_unique<FS>(this, handleTabs.get(), &infoBar);
     textFormatter = std::make_unique<TextFormatter>();
 
-    attachMarkdownHighlighter(textEdit);
-    markdownHighlighter = std::make_unique<MarkdownHighlighter>(textEdit->document());
-
-
     Alerts::setDefaultParent(this);
 
     connect(ui->tabWidget, &QTabWidget::tabCloseRequested, this, &MainWindow::onTabCloseRequested);
@@ -48,8 +45,7 @@ MainWindow::MainWindow(QWidget *parent)
     // init find && replace text edit && fontComboBox
     ui->searchWidget->hide();
     ui->replaceWidget->hide();
-    ui->fontComboBox->hide();
-    ui->fontStyleComboBox->hide();
+    ui->fontWidget->hide();
 
     // path event
     ui->pathLabel->installEventFilter(this);
@@ -100,7 +96,6 @@ MainWindow::MainWindow(QWidget *parent)
     QTextEdit* editor = handleTabs->getCurrentEditor();
 
     connect(handleTabs.get(), &HandleTabs::editorCreated, this, [this](QTextEdit *editor) {
-        attachMarkdownHighlighter(editor);
 
         auto updateButtons = [this](const QTextCharFormat& fmt) {
             ui->btnBold->setChecked(textFormatter->isBold(fmt));
@@ -130,7 +125,9 @@ MainWindow::MainWindow(QWidget *parent)
     // search & replace
     //==================
     QShortcut* exitFromSearch = new QShortcut(QKeySequence(Qt::Key_Escape), this);
-    connect(exitFromSearch, &QShortcut::activated, this, [this]() { ui->searchWidget->hide(); });
+    connect(exitFromSearch, &QShortcut::activated, this, [this]() {
+        ui->searchWidget->hide();
+        textSearcher->clearExtraSelection(); });
     //==================
     // zoom
     //==================
@@ -161,21 +158,6 @@ MainWindow::MainWindow(QWidget *parent)
 MainWindow::~MainWindow()
 {
     delete ui;
-}
-
-void MainWindow::attachMarkdownHighlighter(QTextEdit* edit)
-{
-    if (!edit || edit->property("hasMdHighlighter").toBool())
-        return; // already attached
-    edit->setProperty("hasMdHighlighter", true);
-
-    // Owned by the document, so no smart pointer needed
-    auto* highlighter = new MarkdownHighlighter(edit->document());
-
-    connect(edit, &QTextEdit::cursorPositionChanged, highlighter, [edit, highlighter]() {
-        highlighter->setActiveBlock(edit->textCursor().blockNumber());
-    });
-    highlighter->setActiveBlock(edit->textCursor().blockNumber());
 }
 
 bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
@@ -216,8 +198,12 @@ bool MainWindow::keyPressEvent(QObject *watched, QKeyEvent *event) {
     if ((watched == ui->lineEditSearch || watched == textEdit) && event->type() == QEvent::KeyPress) {
         QKeyEvent *keyEvent = static_cast<QKeyEvent*>(event);
 
-
-        // for keys
+        // for clear heading after Enter
+        if (keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter) {
+            if (textEdit->textCursor().blockFormat().headingLevel() > 0) {
+                QTimer::singleShot(0, this, [this]() { textFormatter->toMainText(); });
+            }
+        }
     }
 
     return QMainWindow::eventFilter(watched, event);
@@ -509,15 +495,12 @@ void MainWindow::on_actionAlignRightIcon_triggered()
 // font
 void MainWindow::on_actionFontSizeIcon_triggered()
 {
-    if (ui->fontComboBox->isHidden()) {
-        ui->fontComboBox->show();
-        ui->fontStyleComboBox->show();
+    if (ui->fontWidget->isHidden()) {
+        ui->fontWidget->show();
         return;
     }
 
-
-    ui->fontComboBox->hide();
-    ui->fontStyleComboBox->hide();
+    ui->fontWidget->hide();
 }
 
 
@@ -530,6 +513,26 @@ void MainWindow::on_fontStyleComboBox_currentIndexChanged(int index)
         break;
     case 1:
         textFormatter->toSubtitle();
+        ui->fontStyleComboBox->setCurrentIndex(-1);
+        break;
+    case 2:
+        textFormatter->toHeading();
+        ui->fontStyleComboBox->setCurrentIndex(-1);
+        break;
+    case 3:
+        textFormatter->toSubheading();
+        ui->fontStyleComboBox->setCurrentIndex(-1);
+        break;
+    case 4:
+        textFormatter->toSection();
+        ui->fontStyleComboBox->setCurrentIndex(-1);
+        break;
+    case 5:
+        textFormatter->toSubsection();
+        ui->fontStyleComboBox->setCurrentIndex(-1);
+        break;
+    case 6:
+        textFormatter->toMainText();
         ui->fontStyleComboBox->setCurrentIndex(-1);
         break;
     }

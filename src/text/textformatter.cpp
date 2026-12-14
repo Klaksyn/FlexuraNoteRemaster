@@ -200,42 +200,33 @@ void TextFormatter::setFontFamily(const QString& family) {
 }
 
 void TextFormatter::setHeadingLevel(int level) {
-    if (!isTextEditSet()) return;
-
     QTextCursor cursor = m_textEdit->textCursor();
     cursor.beginEditBlock();
 
-    if (!isTextSelected()) {
-        cursor.select(QTextCursor::Document);
+    QTextBlockFormat blockFmt = cursor.blockFormat();
+    blockFmt.setHeadingLevel(level);
+    cursor.setBlockFormat(blockFmt);
+
+    QTextCharFormat charFmt;
+    if (level > 0) {
+        charFmt.setFontWeight(QFont::Bold);
+        const QVector<int> adjustments = {0, 3, 2, 1, 0, -1, -2};
+        charFmt.setProperty(QTextFormat::FontSizeAdjustment, adjustments.at(level));
+    } else {
+        charFmt.setFontWeight(QFont::Normal);
+        charFmt.setProperty(QTextFormat::FontSizeAdjustment, 0);
     }
 
-    int startPos = cursor.selectionStart();
-    int endPos = cursor.selectionEnd();
+    // remove the hard-coded FontPointSize, if it was previously set
+    charFmt.clearProperty(QTextFormat::FontPointSize);
 
-    // Expand selection to cover full lines from start to end
-    cursor.setPosition(startPos);
-    cursor.movePosition(QTextCursor::StartOfBlock);
-    int blockStart = cursor.position();
+    cursor.select(QTextCursor::BlockUnderCursor);
+    cursor.mergeCharFormat(charFmt);
 
-    cursor.setPosition(endPos);
-    cursor.movePosition(QTextCursor::EndOfBlock);
-    int blockEnd = cursor.position();
+    cursor.clearSelection();
+    m_textEdit->setTextCursor(cursor);
+    m_textEdit->setCurrentCharFormat(charFmt);
 
-    cursor.setPosition(blockStart);
-    cursor.setPosition(blockEnd, QTextCursor::KeepAnchor);
-
-    QStringList lines = cursor.selectedText().split(QChar::ParagraphSeparator);
-    QString prefix = (level >= 1 && level <= 6) ? (QString(level, '#') + " ") : "";
-
-    for (QString &line : lines) {
-        // Strip any existing leading '#' markers
-        line.remove(QRegularExpression("^#{1,6}\\s*"));
-        if (!line.trimmed().isEmpty() && !prefix.isEmpty()) {
-            line.prepend(prefix);
-        }
-    }
-
-    cursor.insertText(lines.join("\n"));
     cursor.endEditBlock();
 
 }
@@ -250,4 +241,34 @@ void TextFormatter::toSubtitle() {
     if (!isTextEditSet()) return;
 
     setHeadingLevel(2);
+}
+
+void TextFormatter::toHeading() {
+    if (!isTextEditSet()) return;
+
+    setHeadingLevel(3);
+}
+
+void TextFormatter::toSubheading() {
+    if (!isTextEditSet()) return;
+
+    setHeadingLevel(4);
+}
+
+void TextFormatter::toSection() {
+    if (!isTextEditSet()) return;
+
+    setHeadingLevel(5);
+}
+
+void TextFormatter::toSubsection() {
+    if (!isTextEditSet()) return;
+
+    setHeadingLevel(6);
+}
+
+void TextFormatter::toMainText() {
+    if (!isTextEditSet()) return;
+
+    setHeadingLevel(0);
 }

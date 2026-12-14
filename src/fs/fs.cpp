@@ -97,6 +97,12 @@ void FS::saveFile() {
         return;
     }
 
+    QString ext = FileUtils::getFileExtension(currentPath);
+    if (ext == "md" || ext == "markdown") {
+        saveMarkdownFile(currentPath);
+        return;
+    }
+
     QTextStream out(&file);
     out << text;
 
@@ -131,12 +137,15 @@ void FS::saveAsFile() {
         return;
     }
 
-    QString fileExtension = FileUtils::getFileExtension(filePath);
+    QString ext = FileUtils::getFileExtension(filePath);
 
-    QTextStream out(&file);
-    out << text;
-    file.close();
-
+    if (ext == "md" || ext == "markdown") {
+        saveMarkdownFile(filePath);
+    } else {
+        QTextStream out(&file);
+        out << text;
+        file.close();
+    }
 
     handleTabs->setNameTab(handleTabs->getIndexCurrentTab(), FileUtils::getFileName(filePath));
     infoBar->setPath(filePath, handleTabs->getIndexCurrentTab());

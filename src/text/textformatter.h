@@ -58,9 +58,6 @@ private:
 
     QTextEdit* m_textEdit = nullptr;
 
-signals:
-    void fontSizeChanged(int newSize);
-
 };
 
 

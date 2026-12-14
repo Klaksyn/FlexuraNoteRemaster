@@ -4,7 +4,6 @@
 #include "fs/fs.h"
 #include "text/textsearcher.h"
 #include "text/textformatter.h"
-#include "text/markdownhighlighter.h"
 #include "infobar/infobar.h"
 #include "time/time.h"
 
@@ -137,8 +136,6 @@ private:
     std::unique_ptr<FS> fs;
     std::unique_ptr<TextSearcher> textSearcher;
     std::unique_ptr<TextFormatter> textFormatter;
-    std::unique_ptr<MarkdownHighlighter> markdownHighlighter;
-    void attachMarkdownHighlighter(QTextEdit* edit);
 
     InfoBar infoBar;
 
