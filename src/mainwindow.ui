@@ -325,6 +325,7 @@
    <addaction name="btnItalic"/>
    <addaction name="btnUnderline"/>
    <addaction name="btnStrikeOut"/>
+   <addaction name="actionAddLink"/>
    <addaction name="actionAlignLeftIcon"/>
    <addaction name="actionAlignCenterIcon"/>
    <addaction name="actionAlignRightIcon"/>
@@ -1030,6 +1031,23 @@
    </property>
    <property name="text">
     <string>markdown code</string>
+   </property>
+  </action>
+  <action name="actionAddLink">
+   <property name="enabled">
+    <bool>true</bool>
+   </property>
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::InsertLink"/>
+   </property>
+   <property name="text">
+    <string>AddLink</string>
+   </property>
+   <property name="toolTip">
+    <string>Add link in your text</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
    </property>
   </action>
  </widget>
