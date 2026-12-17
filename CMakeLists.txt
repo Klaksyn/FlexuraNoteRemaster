@@ -72,6 +72,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         src/time/time.h src/time/time.cpp
         src/text/textsearcher.h src/text/textsearcher.cpp
         src/text/textformatter.h src/text/textformatter.cpp
+        src/link/addlinkdialog.h src/link/addlinkdialog.cpp src/link/addlinkdialog.ui
 
 
     )

@@ -124,6 +124,8 @@ private slots:
 
     void on_fontStyleComboBox_currentIndexChanged(int index);
 
+    void on_actionAddLink_triggered();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool keyPressEvent(QObject *watched, QKeyEvent *event);

@@ -9,8 +9,11 @@
 #include <QRegularExpression>
 #include <QFontComboBox>
 #include <QTimer>
+#include <QUrl>
+#include <QDesktopServices>
 
 #include "mainwindow.h"
+#include "link/addlinkdialog.h"
 #include "ui_mainwindow.h"
 #include "qfiledialog.h"
 
@@ -153,6 +156,12 @@ MainWindow::MainWindow(QWidget *parent)
         textFormatter->setFontFamily(font.family());
     });
 
+    //==================
+    // link
+    //==================
+    textEdit->viewport()->setMouseTracking(true);
+    textEdit->viewport()->installEventFilter(this);
+
 }
 
 MainWindow::~MainWindow()
@@ -188,6 +197,41 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
 
             wheelEvent->accept();
             return true;
+        }
+    }
+
+    // link
+    QWidget *viewport = qobject_cast<QWidget*>(watched);
+    QTextEdit *editorLink = viewport ? qobject_cast<QTextEdit*>(viewport->parentWidget()) : nullptr;
+
+    if (editorLink) {
+        if (event->type() == QEvent::MouseMove) {
+            auto *mouseEvent = static_cast<QMouseEvent*>(event);
+            QString anchor = editorLink->anchorAt(mouseEvent->pos());
+
+            if (!anchor.isEmpty()) {
+                editorLink->viewport()->setCursor(Qt::PointingHandCursor);
+            } else {
+                editorLink->viewport()->setCursor(Qt::IBeamCursor);
+            }
+        } else if (event->type() == QEvent::MouseButtonRelease) {
+            auto *mouseEvent = static_cast<QMouseEvent*>(event);
+
+            if (mouseEvent->button() == Qt::LeftButton &&
+                (mouseEvent->modifiers() & Qt::ControlModifier)) {
+                QString anchor = editorLink->anchorAt(mouseEvent->pos());
+
+                if (!anchor.isEmpty()) {
+                    bool isRedirect = Alerts::questYesOrNo("Open Link", "This may lead to an unsafe location. Hyperlinks can be harmful to your "
+                                                      "computer and data. To protect your computer, click only those hyperlinks "
+                                                      "from trusted sources.\n\n" + anchor);
+                    if (isRedirect) {
+                        QDesktopServices::openUrl(QUrl::fromUserInput(anchor));
+                        return true;
+                    }
+
+                }
+            }
         }
     }
 
@@ -536,5 +580,16 @@ void MainWindow::on_fontStyleComboBox_currentIndexChanged(int index)
         ui->fontStyleComboBox->setCurrentIndex(-1);
         break;
     }
+}
+
+
+void MainWindow::on_actionAddLink_triggered()
+{
+    QString selectedText = handleTabs->getCurrentEditor()->textCursor().selectedText();
+    QString urlSelectedText = handleTabs->getCurrentEditor()->textCursor().charFormat().anchorHref();
+
+    AddLinkDialog* addLinkDialog = new AddLinkDialog(selectedText, urlSelectedText, this);
+    addLinkDialog->setEditor(handleTabs->getCurrentEditor());
+    addLinkDialog->show();
 }
 
