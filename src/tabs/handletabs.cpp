@@ -15,12 +15,12 @@ HandleTabs::HandleTabs(QTabWidget* tabWidget, InfoBar* infoBar) :
 //                          Add
 //==========================================================
 void HandleTabs::addNewTab() {
-    addNewTab("", "");
+    addNewTab("", "", false);
 }
 
 void HandleTabs::addNewTab(const QString& filePath,
-                           const QString &text) {
-
+                           const QString &text,
+                           const bool isRawMode) {
     QString tabTitle = filePath.isEmpty() ? "Untitled" : FileUtils::getFileName(filePath);
 
     QWidget *newTab = new QWidget();
@@ -39,9 +39,9 @@ void HandleTabs::addNewTab(const QString& filePath,
 
     QString fileExtension = FileUtils::getFileExtension(filePath);
     if (!text.isEmpty()) {
-        if (fileExtension == "md" || fileExtension == "markdown") {
+        if (fileExtension == "md" || fileExtension == "markdown" && !isRawMode) {
             editor->setMarkdown(text);
-        } else if (fileExtension == "html") {
+        } else if (fileExtension == "html" && !isRawMode) {
             editor->setHtml(text);
         } else {
             editor->setPlainText(text);
@@ -126,3 +126,4 @@ QTextEdit* HandleTabs::getCurrentEditor() {
 
     return currentTab->findChild<QTextEdit*>();
 }
+

@@ -3,6 +3,7 @@
 #include <QTextCharFormat>
 #include <QTextEdit>
 #include <QObject>
+#include <QColor>
 
 class TextFormatter : public QObject
 {
@@ -48,6 +49,10 @@ public:
     void toSection();
     void toSubsection();
     void toMainText();
+
+    // colors
+    void fillText(QColor color);
+    void setColor(QColor color);
 
 private:
     bool isTextEditSet();

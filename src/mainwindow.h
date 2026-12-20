@@ -120,15 +120,21 @@ private slots:
 
     void on_actionFind_earlier_triggered();
 
-    void on_actionFontSizeIcon_triggered();
-
     void on_fontStyleComboBox_currentIndexChanged(int index);
 
     void on_actionAddLink_triggered();
 
+    void on_actionTextFillIcon_triggered();
+
+    void on_actionFontIcon_triggered();
+
+    void on_actionColorTextIcon_triggered();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool keyPressEvent(QObject *watched, QKeyEvent *event);
+    void onTogleMarkdownView(bool showRawCode);
+    void onTogleHtmlView(bool showRawCode);
 
 private:
     Ui::MainWindow *ui;

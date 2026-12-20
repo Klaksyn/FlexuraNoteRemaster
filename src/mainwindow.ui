@@ -17,6 +17,9 @@
    <layout class="QVBoxLayout" name="verticalLayout_main">
     <item>
      <widget class="QWidget" name="fontWidget" native="true">
+      <property name="enabled">
+       <bool>true</bool>
+      </property>
       <layout class="QHBoxLayout">
        <item>
         <widget class="QFontComboBox" name="fontComboBox"/>
@@ -329,7 +332,7 @@
    <addaction name="actionAlignLeftIcon"/>
    <addaction name="actionAlignCenterIcon"/>
    <addaction name="actionAlignRightIcon"/>
-   <addaction name="actionFontSizeIcon"/>
+   <addaction name="actionFontIcon"/>
    <addaction name="actionTextFillIcon"/>
    <addaction name="actionColorTextIcon"/>
    <addaction name="actionIncreseIcon"/>
@@ -901,7 +904,7 @@
     <enum>QAction::NoRole</enum>
    </property>
   </action>
-  <action name="actionFontSizeIcon">
+  <action name="actionFontIcon">
    <property name="checkable">
     <bool>true</bool>
    </property>

@@ -11,6 +11,8 @@
 #include <QTimer>
 #include <QUrl>
 #include <QDesktopServices>
+#include <QColorDialog>
+#include <QSignalBlocker>
 
 #include "mainwindow.h"
 #include "link/addlinkdialog.h"
@@ -150,6 +152,30 @@ MainWindow::MainWindow(QWidget *parent)
             JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
 
     //==================
+    // tabs
+    //==================
+    connect(ui->tabWidget, &QTabWidget::currentChanged, this, [this](int index) {
+        bool hasTabs = (ui->tabWidget->count() > 0);
+        ui->fontStyleComboBox->setEnabled(hasTabs);
+
+        if (!hasTabs) {
+            QSignalBlocker blocker(ui->fontStyleComboBox);
+            ui->fontStyleComboBox->setCurrentIndex(-1);
+            ui->toolBar->hide();
+            ui->fontWidget->hide();
+            ui->actionFontIcon->setDisabled(true);
+            ui->actionFontIcon->setChecked(false);
+            ui->searchWidget->hide();
+            ui->replaceWidget->hide();
+
+        } else {
+            ui->toolBar->show();
+            ui->actionFontIcon->setEnabled(true);
+        }
+
+    });
+
+    //==================
     // font
     //==================
     connect(ui->fontComboBox, &QFontComboBox::currentFontChanged, this, [this](const QFont& font){
@@ -161,6 +187,12 @@ MainWindow::MainWindow(QWidget *parent)
     //==================
     textEdit->viewport()->setMouseTracking(true);
     textEdit->viewport()->installEventFilter(this);
+
+    //==================
+    // show html and md
+    //==================
+    connect(ui->actionmarkdown_code, &QAction::toggled,
+            this, &MainWindow::onTogleMarkdownView);
 
 }
 
@@ -251,6 +283,34 @@ bool MainWindow::keyPressEvent(QObject *watched, QKeyEvent *event) {
     }
 
     return QMainWindow::eventFilter(watched, event);
+}
+
+//==========================================================
+//                          Tool Bar
+//==========================================================
+void MainWindow::onTogleMarkdownView(bool showRawCode) {
+
+    QTextEdit* editor = handleTabs->getCurrentEditor();
+    QString rawMarkdown = showRawCode ? editor->toMarkdown() : editor->toPlainText();
+
+    editor->clear();
+    editor->setCurrentCharFormat(QTextCharFormat());
+
+    if (showRawCode) {
+        fs->setRawMode(true);
+        ui->toolBar->hide();
+        ui->fontWidget->setEnabled(false);
+        ui->actionFontIcon->setEnabled(false);
+
+        editor->setPlainText(rawMarkdown);
+    } else {
+        fs->setRawMode(false);
+        ui->toolBar->show();
+        ui->fontWidget->setEnabled(true);
+        ui->actionFontIcon->setEnabled(true);
+
+        editor->setMarkdown(rawMarkdown);
+    }
 }
 
 
@@ -537,7 +597,7 @@ void MainWindow::on_actionAlignRightIcon_triggered()
 }
 
 // font
-void MainWindow::on_actionFontSizeIcon_triggered()
+void MainWindow::on_actionFontIcon_triggered()
 {
     if (ui->fontWidget->isHidden()) {
         ui->fontWidget->show();
@@ -547,9 +607,9 @@ void MainWindow::on_actionFontSizeIcon_triggered()
     ui->fontWidget->hide();
 }
 
-
 void MainWindow::on_fontStyleComboBox_currentIndexChanged(int index)
 {
+
     switch (index) {
     case 0:
         textFormatter->toTitle();
@@ -591,5 +651,21 @@ void MainWindow::on_actionAddLink_triggered()
     AddLinkDialog* addLinkDialog = new AddLinkDialog(selectedText, urlSelectedText, this);
     addLinkDialog->setEditor(handleTabs->getCurrentEditor());
     addLinkDialog->show();
+}
+
+// colors
+void MainWindow::on_actionTextFillIcon_triggered()
+{
+    QColor color = QColorDialog::getColor(Qt::yellow, this, "Choose color");
+    textFormatter->fillText(color);
+}
+
+
+
+void MainWindow::on_actionColorTextIcon_triggered()
+{
+    QColor color = QColorDialog::getColor(Qt::yellow, this, "Choose color");
+    textFormatter->setColor(color);
+
 }
 

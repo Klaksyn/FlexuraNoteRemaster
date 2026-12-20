@@ -21,7 +21,7 @@ public:
     int getIndexCurrentTab();
 
     void addNewTab();
-    void addNewTab(const QString& filePath, const QString &text);
+    void addNewTab(const QString& filePath, const QString &text, const bool isRawMode);
 
     void setNameTab(const int &index, const QString& name);
 
@@ -39,6 +39,7 @@ private:
     QAbstractButton *m_btnItalic = nullptr;
     QAbstractButton *m_btnUnderline = nullptr;
     QAbstractButton *m_btnStrikeOut = nullptr;
+
     void initButtons();
 
 signals:

@@ -80,7 +80,7 @@ QString FileUtils::shortenPath(const QString &fullPath, int keepFolders) {
 
 bool FileUtils::hasFormating(QTextEdit *editor) {
     if (!editor) return false;
-
-    return editor->toPlainText().trimmed() != editor->toMarkdown().trimmed();
+    // TODO
+    return false;
 }
 

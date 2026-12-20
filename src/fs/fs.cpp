@@ -17,13 +17,17 @@ FS::FS(QWidget* parent,
     this->infoBar = infoBar;
 }
 
+void FS::setRawMode(bool isRawMode) {
+    m_isRawMode = isRawMode;
+}
+
 
 //==========================================================
 //                          Open
 //==========================================================
 void FS::openFile() {
     QString filePath = QFileDialog::getOpenFileName(parent,
-                    "open text file","","Text files(*.txt);;Markdown files(*.md);;Html files(*.html);;"
+                    "open text file","","Text files(*.txt);;Markdown files(*.md);;"
                                                     "All files(*)");
 
     if (filePath.isEmpty())
@@ -32,7 +36,7 @@ void FS::openFile() {
     QString fileName = FileUtils::getFileName(filePath);
     QString fileContent = FileUtils::readFile(filePath);
 
-    handleTabs->addNewTab(filePath, fileContent);
+    handleTabs->addNewTab(filePath, fileContent, m_isRawMode);
 
     int currentIndexTab = handleTabs->getIndexCurrentTab();
 
@@ -98,7 +102,7 @@ void FS::saveFile() {
     }
 
     QString ext = FileUtils::getFileExtension(currentPath);
-    if (ext == "md" || ext == "markdown") {
+    if (ext == "md" || ext == "markdown" && !m_isRawMode) {
         saveMarkdownFile(currentPath);
         return;
     }
@@ -128,7 +132,7 @@ void FS::saveAsFile() {
     QString text = handleTabs->getCurrentEditor()->toPlainText();
 
     QString filePath = QFileDialog::getSaveFileName(parent,
-            "save text file", "", "Text files(*.txt);;Markdown files(*.md);;Html files(*.html);;"
+            "save text file", "", "Text files(*.txt);;Markdown files(*.md);;"
                                                     "All files(*)");
 
     QFile file(filePath);
@@ -139,7 +143,7 @@ void FS::saveAsFile() {
 
     QString ext = FileUtils::getFileExtension(filePath);
 
-    if (ext == "md" || ext == "markdown") {
+    if (ext == "md" || ext == "markdown" && !m_isRawMode) {
         saveMarkdownFile(filePath);
     } else {
         QTextStream out(&file);

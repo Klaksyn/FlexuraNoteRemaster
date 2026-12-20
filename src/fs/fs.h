@@ -14,6 +14,8 @@ class FS {
 public:
     FS(QWidget* parent, HandleTabs* handleTabs, InfoBar* infoBar);
 
+    void setRawMode(bool isRawMode);
+
     void openFile();
 
     void saveFile();
@@ -35,4 +37,6 @@ private:
     InfoBar* infoBar = nullptr;
 
     QMap<int, QString> fullPathToFile;
+
+    bool m_isRawMode = false;
 };
