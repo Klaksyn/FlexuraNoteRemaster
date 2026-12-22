@@ -1,2 +1,5 @@
 todo:
-    finish hightlight text and show html and md code
+    check, if file was changed in another editor then say about this
+
+fix:
+    zoom (когда меняешь tabs он не должен увеличивается)

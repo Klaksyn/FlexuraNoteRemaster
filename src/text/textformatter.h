@@ -50,10 +50,6 @@ public:
     void toSubsection();
     void toMainText();
 
-    // colors
-    void fillText(QColor color);
-    void setColor(QColor color);
-
 private:
     bool isTextEditSet();
 

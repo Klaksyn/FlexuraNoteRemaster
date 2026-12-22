@@ -275,43 +275,4 @@ void TextFormatter::toMainText() {
     setHeadingLevel(0);
 }
 
-//==================================================
-//                      Colors
-//==================================================
-void TextFormatter::fillText(QColor color) {
-    if (!isTextEditSet()) return;
-    if (!color.isValid()) return;
 
-    QTextCursor cursor = m_textEdit->textCursor();
-
-    if (!isTextSelected())
-        cursor.select(QTextCursor::Document);
-
-    QString md = QString("<mark style=\"background-color:%1;\">%2</span>")
-                       .arg(color.name(), cursor.selectedText().toHtmlEscaped());
-    cursor.insertHtml(md);
-
-}
-
-void TextFormatter::setColor(QColor color) {
-    if (!isTextEditSet() && !color.isValid()) return;
-
-    QTextCursor cursor = m_textEdit->textCursor();
-    cursor.beginEditBlock();
-
-    QTextCharFormat fmt;
-    fmt.setFontWeight(QFont::DemiBold);
-    fmt.setForeground(QBrush(QColor(color)));
-    // remove the hard-coded FontPointSize, if it was previously set
-    fmt.clearProperty(QTextFormat::FontPointSize);
-
-    cursor.select(QTextCursor::BlockUnderCursor);
-    cursor.mergeCharFormat(fmt);
-
-    cursor.clearSelection();
-    m_textEdit->setTextCursor(cursor);
-    m_textEdit->setCurrentCharFormat(fmt);
-
-    cursor.endEditBlock();
-
-}

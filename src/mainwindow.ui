@@ -333,8 +333,6 @@
    <addaction name="actionAlignCenterIcon"/>
    <addaction name="actionAlignRightIcon"/>
    <addaction name="actionFontIcon"/>
-   <addaction name="actionTextFillIcon"/>
-   <addaction name="actionColorTextIcon"/>
    <addaction name="actionIncreseIcon"/>
    <addaction name="actionReduceIcon"/>
    <addaction name="actionInfoIcon"/>
@@ -920,36 +918,6 @@
    </property>
    <property name="menuRole">
     <enum>QAction::TextHeuristicRole</enum>
-   </property>
-  </action>
-  <action name="actionTextFillIcon">
-   <property name="icon">
-    <iconset resource="../resources.qrc">
-     <normaloff>:/res/UI/icons/text_fill_color.png</normaloff>:/res/UI/icons/text_fill_color.png</iconset>
-   </property>
-   <property name="text">
-    <string>TextFill</string>
-   </property>
-   <property name="toolTip">
-    <string>change the text background</string>
-   </property>
-   <property name="menuRole">
-    <enum>QAction::NoRole</enum>
-   </property>
-  </action>
-  <action name="actionColorTextIcon">
-   <property name="icon">
-    <iconset resource="../resources.qrc">
-     <normaloff>:/res/UI/icons/color.png</normaloff>:/res/UI/icons/color.png</iconset>
-   </property>
-   <property name="text">
-    <string>ColorText</string>
-   </property>
-   <property name="toolTip">
-    <string>change the text color</string>
-   </property>
-   <property name="menuRole">
-    <enum>QAction::NoRole</enum>
    </property>
   </action>
   <action name="actionIncreseIcon">

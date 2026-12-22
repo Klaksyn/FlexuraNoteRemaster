@@ -42,6 +42,7 @@ void HandleTabs::addNewTab(const QString& filePath,
         if (fileExtension == "md" || fileExtension == "markdown" && !isRawMode) {
             editor->setMarkdown(text);
         } else if (fileExtension == "html" && !isRawMode) {
+            editor->setProperty("originalHtml", text);
             editor->setHtml(text);
         } else {
             editor->setPlainText(text);

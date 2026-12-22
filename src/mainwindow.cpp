@@ -194,6 +194,55 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->actionmarkdown_code, &QAction::toggled,
             this, &MainWindow::onTogleMarkdownView);
 
+    connect(ui->actionhtml_code, &QAction::toggled, this, [this](bool checked) {
+        QTextEdit* editor = handleTabs->getCurrentEditor();
+
+        if (!editor) {
+            QSignalBlocker blocker(ui->actionhtml_code);
+            ui->actionhtml_code->setChecked(false);
+            Alerts::critical("Show html code", "Cannot toggle html code when no tabs are open!");
+            return;
+        }
+
+        // check html file is open?
+        QString content = checked ? editor->toHtml() : editor->toPlainText();
+
+        if (checked) {
+            QString rawHtml = editor->property("originalHtml").toString();
+
+            if (rawHtml.isEmpty()) {
+                rawHtml = editor->toHtml();
+            }
+            editor->setPlainText(rawHtml);
+        } else {
+            QString editedHtml = editor->toPlainText();
+            editor->setProperty("originalHtml", editedHtml);
+            editor->setHtml(editedHtml);
+        }
+
+        ui->toolBar->setEnabled(!checked);
+        ui->fontWidget->setEnabled(!checked);
+        ui->actionFontIcon->setEnabled(!checked);
+        ui->actionmarkdown_code->setEnabled(!checked);
+
+    });
+
+    //==================
+    // line break
+    //==================
+    connect(ui->actionLine_break, &QAction::toggled, this, [this](bool checked) {
+        QTextEdit* editor = handleTabs->getCurrentEditor();
+
+        if (!editor) {
+            QSignalBlocker blocker(ui->actionLine_break);
+            ui->actionLine_break->setChecked(false);
+            Alerts::critical("Line break", "Cannot toggle word wrap when no tabs are open!");
+            return;
+        }
+
+        handleTabs->getCurrentEditor()->setLineWrapMode(checked ? QTextEdit::WidgetWidth : QTextEdit::NoWrap);
+    });
+
 }
 
 MainWindow::~MainWindow()
@@ -296,19 +345,15 @@ void MainWindow::onTogleMarkdownView(bool showRawCode) {
     editor->clear();
     editor->setCurrentCharFormat(QTextCharFormat());
 
-    if (showRawCode) {
-        fs->setRawMode(true);
-        ui->toolBar->hide();
-        ui->fontWidget->setEnabled(false);
-        ui->actionFontIcon->setEnabled(false);
+    fs->setRawMode(showRawCode);
+    ui->toolBar->setEnabled(!showRawCode);
+    ui->fontWidget->setEnabled(!showRawCode);
+    ui->actionFontIcon->setEnabled(!showRawCode);
+    ui->actionhtml_code->setEnabled(!showRawCode);
 
+    if (showRawCode) {
         editor->setPlainText(rawMarkdown);
     } else {
-        fs->setRawMode(false);
-        ui->toolBar->show();
-        ui->fontWidget->setEnabled(true);
-        ui->actionFontIcon->setEnabled(true);
-
         editor->setMarkdown(rawMarkdown);
     }
 }
@@ -653,19 +698,7 @@ void MainWindow::on_actionAddLink_triggered()
     addLinkDialog->show();
 }
 
-// colors
-void MainWindow::on_actionTextFillIcon_triggered()
-{
-    QColor color = QColorDialog::getColor(Qt::yellow, this, "Choose color");
-    textFormatter->fillText(color);
-}
 
 
 
-void MainWindow::on_actionColorTextIcon_triggered()
-{
-    QColor color = QColorDialog::getColor(Qt::yellow, this, "Choose color");
-    textFormatter->setColor(color);
-
-}
 

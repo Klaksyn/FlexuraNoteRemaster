@@ -124,11 +124,8 @@ private slots:
 
     void on_actionAddLink_triggered();
 
-    void on_actionTextFillIcon_triggered();
-
     void on_actionFontIcon_triggered();
 
-    void on_actionColorTextIcon_triggered();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
