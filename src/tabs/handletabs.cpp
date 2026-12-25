@@ -30,16 +30,9 @@ void HandleTabs::addNewTab(const QString& filePath,
     QTextEdit *editor = new QTextEdit(newTab);
 
 
-    QFont font = editor->font();
-    int zoom = JSON::getValueFromSetting("zoom").toInt();
-    if (zoom > 0) {
-        font.setPointSize(zoom);
-        editor->setFont(font);
-    }
-
     QString fileExtension = FileUtils::getFileExtension(filePath);
     if (!text.isEmpty()) {
-        if (fileExtension == "md" || fileExtension == "markdown" && !isRawMode) {
+        if ((fileExtension == "md" || fileExtension == "markdown") && !isRawMode) {
             editor->setMarkdown(text);
         } else if (fileExtension == "html" && !isRawMode) {
             editor->setProperty("originalHtml", text);

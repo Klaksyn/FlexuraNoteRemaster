@@ -6,6 +6,8 @@
 #include <QPlainTextEdit>
 #include <QFileInfo>
 #include <QStringList>
+#include <QTextBlock>
+#include <QTextBlockFormat>
 
 QString FileUtils::readFile(const QString &filePath) {
     if (filePath.isEmpty()) {
@@ -80,7 +82,39 @@ QString FileUtils::shortenPath(const QString &fullPath, int keepFolders) {
 
 bool FileUtils::hasFormating(QTextEdit *editor) {
     if (!editor) return false;
-    // TODO
+
+    QTextDocument* doc = editor->document();
+    const int DEFAULT_POINT_SIZE = doc->defaultFont().pointSize();
+
+
+    for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+        QTextBlockFormat blockFmt = block.blockFormat();
+
+        // block-level formatting (headings, bullet/numered lsists, idents)
+        if (blockFmt.headingLevel() > 0 ||
+            block.textList() != nullptr ||
+            blockFmt.indent() > 0) {
+            return true;
+        }
+
+        // Chatacter-level formatting (bold, logic, underline, strikeout, links, size
+        for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+            QTextFragment fragment = it.fragment();
+            if (!fragment.isValid()) continue;
+
+            QTextCharFormat charFmt = fragment.charFormat();
+
+            if (charFmt.fontWeight() > QFont::Normal ||
+                charFmt.fontItalic() || charFmt.fontUnderline() ||
+                charFmt.fontStrikeOut() || charFmt.isAnchor() ||
+                charFmt.property(QTextFormat::FontSizeAdjustment).toInt() != 0 ||
+                (charFmt.hasProperty(QTextFormat::FontPointSize) &&
+                charFmt.fontPointSize() != DEFAULT_POINT_SIZE)) {
+                return true;
+            }
+        }
+    }
+
     return false;
 }
 

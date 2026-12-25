@@ -38,11 +38,11 @@ void AddLinkDialog::on_InsertButton_clicked()
         return;
     }
 
-    QString linkText = ui->lineEditText->text();
     QString url = ui->lineEditAddress->text();
+    QString linkText = ui->lineEditText->text().isEmpty() ? "" : ui->lineEditText->text();
     QString markdown = QString("[%1](%2)").arg(linkText, url);
 
-    if (url.isEmpty() || linkText.isEmpty()) return;
+    if (url.isEmpty()) return;
 
     QTextDocumentFragment fragment = QTextDocumentFragment::fromMarkdown(markdown);
     QTextCursor cursor = m_textEdit->textCursor();

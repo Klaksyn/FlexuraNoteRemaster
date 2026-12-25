@@ -127,6 +127,11 @@ private slots:
     void on_actionFontIcon_triggered();
 
 
+    void on_actionTooldBar_triggered(bool checked);
+
+    void on_actionAlignJustify_triggered();
+
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool keyPressEvent(QObject *watched, QKeyEvent *event);

@@ -27,5 +27,6 @@
         <file>UI/icons/text_fill_color.png</file>
         <file>UI/icons/increase.png</file>
         <file>UI/icons/reduce.png</file>
+        <file>UI/icons/align-justify.png</file>
     </qresource>
 </RCC>

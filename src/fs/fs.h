@@ -20,11 +20,13 @@ public:
 
     void saveFile();
     void saveMarkdownFile(const QString& filePath);
+    void saveHtmlFile(const QString& filePath);
     void saveAsFile();
 
     void openInFileExplorer(const QString& filePath);
 
     QString getFullPath(int currentTab);
+    QString toMarkdownWithAlignment(QTextDocument* doc);
 
 
 protected:

@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QFileDialog>
 #include <QProcess>
+#include <QTextFragment>
 
 #include "../alerts/alerts.h"
 #include "fileutils.h"
@@ -105,6 +106,9 @@ void FS::saveFile() {
     if (ext == "md" || ext == "markdown" && !m_isRawMode) {
         saveMarkdownFile(currentPath);
         return;
+    } else if (ext == "html" || ext == "htm") {
+        saveHtmlFile(currentPath);
+        return;
     }
 
     QTextStream out(&file);
@@ -115,6 +119,13 @@ void FS::saveFile() {
 }
 
 void FS::saveMarkdownFile(const QString& filePath) {
+    QTextEdit* editor = handleTabs->getCurrentEditor();
+    if (!editor) {
+        Log::error("No active editor to save");
+        Alerts::critical("Save markdown file", "No active editor to save");
+        return;
+    }
+
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         Log::error("Cannot open the file");
@@ -123,17 +134,53 @@ void FS::saveMarkdownFile(const QString& filePath) {
     }
 
     QTextStream out(&file);
-    out << handleTabs->getCurrentEditor()->toMarkdown();
+    out << toMarkdownWithAlignment(editor->document());
+
+    file.close();
+}
+
+void FS::saveHtmlFile(const QString& filePath) {
+    QTextEdit* editor = handleTabs->getCurrentEditor();
+    if (!editor) {
+        Log::error("No active editor to save");
+        Alerts::critical("Save markdown file", "No active editor to save");
+        return;
+    }
+
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        Log::error("Cannot open the file");
+        Alerts::critical("File Error", "Cannot open file");
+        return;
+    }
+
+    QTextStream out(&file);
+    out << handleTabs->getCurrentEditor()->toHtml();
 
     file.close();
 }
 
 void FS::saveAsFile() {
+    bool hasFormatting = FileUtils::hasFormating(handleTabs->getCurrentEditor());
+
+    if (hasFormatting) {
+        Alerts::warning("Save file", "This file contains formatting that isn't supported in plain text (.txt) files. "
+                                     "We recommend saving it as a Markdown (.md) file instead.");
+    }
+
     QString text = handleTabs->getCurrentEditor()->toPlainText();
 
-    QString filePath = QFileDialog::getSaveFileName(parent,
-            "save text file", "", "Text files(*.txt);;Markdown files(*.md);;"
-                                                    "All files(*)");
+    QString filePath;
+    if (hasFormatting) {
+        filePath = QFileDialog::getSaveFileName(parent,
+                    "save text file", "", "Markdown files(*.md);;Text files(*.txt);;"
+                    "All files(*)");
+    } else {
+        filePath = QFileDialog::getSaveFileName(parent,
+                    "save text file", "", "Text files(*.txt);;Markdown files(*.md);;"
+                    "All files(*)");
+    }
+
 
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
@@ -145,6 +192,8 @@ void FS::saveAsFile() {
 
     if (ext == "md" || ext == "markdown" && !m_isRawMode) {
         saveMarkdownFile(filePath);
+    } else if (ext == "html" || ext == "htm") {
+        saveHtmlFile(filePath);
     } else {
         QTextStream out(&file);
         out << text;
@@ -154,6 +203,64 @@ void FS::saveAsFile() {
     handleTabs->setNameTab(handleTabs->getIndexCurrentTab(), FileUtils::getFileName(filePath));
     infoBar->setPath(filePath, handleTabs->getIndexCurrentTab());
     setFullPath(handleTabs->getIndexCurrentTab(), filePath);
+}
+
+QString FS::toMarkdownWithAlignment(QTextDocument* doc) {
+    if (!doc) return "";
+
+    QStringList outputBlocks;
+
+    for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+        // Copy this single block into a temporary QTextDocument
+        QTextDocument tempDoc;
+        QTextCursor tempCursor(&tempDoc);
+
+        // Preserve block properties
+        QTextBlockFormat blockFmt = block.blockFormat();
+        tempCursor.setBlockFormat(blockFmt);
+
+        // Copy all styled text fragments
+        for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+            QTextFragment frag = it.fragment();
+            if (frag.isValid()) {
+                tempCursor.insertText(frag.text(), frag.charFormat());
+            }
+        }
+
+        Qt::Alignment align = blockFmt.alignment();
+        QString alignStr;
+        if (align & Qt::AlignHCenter) {
+            alignStr = "center";
+        } else if (align & Qt::AlignRight) {
+            alignStr = "right";
+        } else if (align & Qt::AlignJustify) {
+            alignStr = "justify";
+        }
+
+        if (!alignStr.isEmpty()) {
+            int heading = blockFmt.headingLevel();
+            QString tag = (heading >= 1 && heading <= 6)
+                              ? QString("h%1").arg(heading)
+                              : "p";
+
+            // Extract inner HTML of the single block so bold/italic/links also survive
+            QString html = tempDoc.toHtml();
+            QRegularExpression bodyRx("<body[^>]*>(.*)</body>", QRegularExpression::DotMatchesEverythingOption);
+            QRegularExpressionMatch match = bodyRx.match(html);
+            QString inner = match.hasMatch() ? match.captured(1).trimmed() : block.text().toHtmlEscaped();
+
+            // Strip Qt's outer <p ...> or <h1 ...> wrapper so we can apply clean align="..."
+            inner.remove(QRegularExpression("^<(p|h[1-6])[^>]*>"));
+            inner.remove(QRegularExpression("</(p|h[1-6])>$"));
+
+            outputBlocks << QString("<%1 align=\"%2\">%3</%1>").arg(tag, alignStr, inner);
+        } else {
+            // Normal left-aligned block: pure Markdown
+            outputBlocks << tempDoc.toMarkdown().trimmed();
+        }
+    }
+
+    return outputBlocks.join("\n\n");
 }
 
 //==========================================================

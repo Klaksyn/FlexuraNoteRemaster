@@ -331,8 +331,11 @@
    <addaction name="actionAddLink"/>
    <addaction name="actionAlignLeftIcon"/>
    <addaction name="actionAlignCenterIcon"/>
+   <addaction name="actionAlignJustify"/>
    <addaction name="actionAlignRightIcon"/>
    <addaction name="actionFontIcon"/>
+   <addaction name="actionchangeColorText"/>
+   <addaction name="actionchangeHighligtColor"/>
    <addaction name="actionIncreseIcon"/>
    <addaction name="actionReduceIcon"/>
    <addaction name="actionInfoIcon"/>
@@ -970,7 +973,7 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>ToolsBar</string>
+    <string>ToolBar</string>
    </property>
   </action>
   <action name="actionRU">
@@ -1016,6 +1019,48 @@
    </property>
    <property name="toolTip">
     <string>Add link in your text</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionAlignJustify">
+   <property name="icon">
+    <iconset resource="../resources.qrc">
+     <normaloff>:/res/UI/icons/align-justify.png</normaloff>:/res/UI/icons/align-justify.png</iconset>
+   </property>
+   <property name="text">
+    <string>AlignJustify</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionchangeColorText">
+   <property name="icon">
+    <iconset resource="../resources.qrc">
+     <normaloff>:/res/UI/icons/color.png</normaloff>:/res/UI/icons/color.png</iconset>
+   </property>
+   <property name="text">
+    <string>changeColorText</string>
+   </property>
+   <property name="toolTip">
+    <string>change the text color</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionchangeHighligtColor">
+   <property name="icon">
+    <iconset resource="../resources.qrc">
+     <normaloff>:/res/UI/icons/text_fill_color.png</normaloff>:/res/UI/icons/text_fill_color.png</iconset>
+   </property>
+   <property name="text">
+    <string>changeHighligtColor</string>
+   </property>
+   <property name="toolTip">
+    <string>change text highlight color</string>
    </property>
    <property name="menuRole">
     <enum>QAction::NoRole</enum>

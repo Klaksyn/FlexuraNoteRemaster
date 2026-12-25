@@ -20,6 +20,7 @@
 #include "qfiledialog.h"
 
 #include "json/json.h"
+#include "cursor/cursor.h"
 #include "tabs/handletabs.h"
 #include "fs/fs.h"
 #include "fs/fileutils.h"
@@ -102,6 +103,9 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(handleTabs.get(), &HandleTabs::editorCreated, this, [this](QTextEdit *editor) {
 
+        handleTabs->getCurrentEditor()->installEventFilter(this);
+        handleTabs->getCurrentEditor()->viewport()->installEventFilter(this);
+
         auto updateButtons = [this](const QTextCharFormat& fmt) {
             ui->btnBold->setChecked(textFormatter->isBold(fmt));
             ui->btnItalic->setChecked(textFormatter->isItalic(fmt));
@@ -121,8 +125,6 @@ MainWindow::MainWindow(QWidget *parent)
 
 
     ui->btnSettingSearch->setMenu(searcherCtx.searchMenu);
-    handleTabs->getCurrentEditor()->installEventFilter(this);
-    handleTabs->getCurrentEditor()->viewport()->installEventFilter(this);
     ui->lineEditSearch->installEventFilter(this);
 
     // hotkey managment
@@ -338,9 +340,14 @@ bool MainWindow::keyPressEvent(QObject *watched, QKeyEvent *event) {
 //                          Tool Bar
 //==========================================================
 void MainWindow::onTogleMarkdownView(bool showRawCode) {
-
     QTextEdit* editor = handleTabs->getCurrentEditor();
-    QString rawMarkdown = showRawCode ? editor->toMarkdown() : editor->toPlainText();
+    if (!editor) {
+        QSignalBlocker blocker(ui->actionmarkdown_code);
+        ui->actionmarkdown_code->setChecked(false);
+        return;
+    }
+
+    QString rawMarkdown = showRawCode ? fs->toMarkdownWithAlignment(editor->document()) : editor->toPlainText();
 
     editor->clear();
     editor->setCurrentCharFormat(QTextCharFormat());
@@ -356,6 +363,14 @@ void MainWindow::onTogleMarkdownView(bool showRawCode) {
     } else {
         editor->setMarkdown(rawMarkdown);
     }
+}
+
+
+
+void MainWindow::on_actionTooldBar_triggered(bool checked)
+{
+    if (checked) ui->toolBar->hide();
+    else ui->toolBar->show();
 }
 
 
@@ -641,6 +656,12 @@ void MainWindow::on_actionAlignRightIcon_triggered()
     textFormatter->alignRight();
 }
 
+void MainWindow::on_actionAlignJustify_triggered()
+{
+    textFormatter->alignJustify();
+}
+
+
 // font
 void MainWindow::on_actionFontIcon_triggered()
 {
@@ -690,14 +711,23 @@ void MainWindow::on_fontStyleComboBox_currentIndexChanged(int index)
 
 void MainWindow::on_actionAddLink_triggered()
 {
-    QString selectedText = handleTabs->getCurrentEditor()->textCursor().selectedText();
-    QString urlSelectedText = handleTabs->getCurrentEditor()->textCursor().charFormat().anchorHref();
+    QTextEdit* editor = handleTabs->getCurrentEditor();
+    if (!editor) {
+        Log::error("Add Link: editor = nullptr");
+        Alerts::critical("Add link", "editor = nullptr");
+        return;
+    }
+
+    QTextCursor cursor = Cursor::expandFullLink(editor->textCursor());
+    editor->setTextCursor(cursor);
+
+    QString selectedText = cursor.selectedText().replace(QChar(0x2029), "\n");
+    QString urlSelectedText = cursor.charFormat().anchorHref();
 
     AddLinkDialog* addLinkDialog = new AddLinkDialog(selectedText, urlSelectedText, this);
-    addLinkDialog->setEditor(handleTabs->getCurrentEditor());
-    addLinkDialog->show();
+    addLinkDialog->setEditor(editor);
+    addLinkDialog->open();
 }
-
 
 
 

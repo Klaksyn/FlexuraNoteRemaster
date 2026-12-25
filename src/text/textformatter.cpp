@@ -59,10 +59,11 @@ void TextFormatter::setZoom(int range) {
     if (!isTextEditSet()) return;
 
     int boundedRange = qBound(MIN_ZOOM, range, MAX_ZOOM);
-    int delta = boundedRange - DEFAULT_ZOOM;
+    int currentSize = QFontInfo(m_textEdit->font()).pointSize();
+    int delta = boundedRange - currentSize;
 
     if (delta > 0) m_textEdit->zoomIn(delta);
-    else if (delta < 0) zoomOut(-delta);
+    else if (delta < 0) m_textEdit->zoomOut(-delta);
 
 }
 
@@ -156,31 +157,33 @@ bool TextFormatter::isStrikeOut(QTextCharFormat fmt) {
     return fmt.fontStrikeOut();
 }
 
-void TextFormatter::alignRight() {
+
+//===================================================
+//                      Alignments
+//===================================================
+void TextFormatter::setAlign(Qt::Alignment alignment) {
     QTextCursor cursor = m_textEdit->textCursor();
     QTextBlockFormat blockFormat = cursor.blockFormat();
 
-    blockFormat.setAlignment(Qt::AlignRight);
+    blockFormat.setAlignment(alignment);
     cursor.setBlockFormat(blockFormat);
     m_textEdit->setTextCursor(cursor);
+}
+
+void TextFormatter::alignRight() {
+    setAlign(Qt::AlignRight);
 }
 
 void TextFormatter::alignLeft() {
-    QTextCursor cursor = m_textEdit->textCursor();
-    QTextBlockFormat blockFormat = cursor.blockFormat();
-
-    blockFormat.setAlignment(Qt::AlignLeft);
-    cursor.setBlockFormat(blockFormat);
-    m_textEdit->setTextCursor(cursor);
+    setAlign(Qt::AlignLeft);
 }
 
 void TextFormatter::alignCenter() {
-    QTextCursor cursor = m_textEdit->textCursor();
-    QTextBlockFormat blockFormat = cursor.blockFormat();
+    setAlign(Qt::AlignCenter);
+}
 
-    blockFormat.setAlignment(Qt::AlignCenter);
-    cursor.setBlockFormat(blockFormat);
-    m_textEdit->setTextCursor(cursor);
+void TextFormatter::alignJustify() {
+    setAlign(Qt::AlignJustify);
 }
 
 //==================================================
@@ -190,7 +193,7 @@ void TextFormatter::setFontFamily(const QString& family) {
     if (!isTextEditSet()) return;
 
     QTextCharFormat fmt;
-    fmt.setFontFamily(family);
+    fmt.setFontFamilies({family});
 
     QTextCursor cursor = m_textEdit->textCursor();
 

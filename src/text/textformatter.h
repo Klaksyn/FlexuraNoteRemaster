@@ -34,9 +34,11 @@ public:
     bool isUnderline(QTextCharFormat fmt);
     bool isStrikeOut(QTextCharFormat fmt);
 
+    void setAlign(Qt::Alignment alignment);
     void alignRight();
     void alignLeft();
     void alignCenter();
+    void alignJustify();
 
     // font
     void setFontFamily(const QString& family);
