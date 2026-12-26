@@ -11,6 +11,8 @@
 #include "../log/log.h"
 #include "../json/json.h"
 
+class InfoBar;
+
 class HandleTabs : public QObject
 {
     Q_OBJECT

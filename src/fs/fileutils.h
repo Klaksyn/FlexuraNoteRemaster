@@ -10,4 +10,5 @@ namespace FileUtils {
     QString shortenPath(const QString& fullPath, int keepFolders = 3);
 
     bool hasFormating(QTextEdit* editor);
+    bool hasAlignment(QTextEdit* editor);
 }

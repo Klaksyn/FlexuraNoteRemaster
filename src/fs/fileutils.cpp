@@ -80,7 +80,21 @@ QString FileUtils::shortenPath(const QString &fullPath, int keepFolders) {
     return result.join('/');
 }
 
-bool FileUtils::hasFormating(QTextEdit *editor) {
+bool FileUtils::hasAlignment(QTextEdit* editor) {
+    if (!editor) return false;
+
+    QTextDocument* doc = editor->document();
+
+    for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+        Qt::Alignment align = block.blockFormat().alignment();
+
+        if (align != Qt::AlignLeft && align != Qt::Alignment()) return true;
+    }
+
+    return false;
+}
+
+bool FileUtils::hasFormating(QTextEdit* editor) {
     if (!editor) return false;
 
     QTextDocument* doc = editor->document();
@@ -109,7 +123,8 @@ bool FileUtils::hasFormating(QTextEdit *editor) {
                 charFmt.fontStrikeOut() || charFmt.isAnchor() ||
                 charFmt.property(QTextFormat::FontSizeAdjustment).toInt() != 0 ||
                 (charFmt.hasProperty(QTextFormat::FontPointSize) &&
-                charFmt.fontPointSize() != DEFAULT_POINT_SIZE)) {
+                charFmt.fontPointSize() != DEFAULT_POINT_SIZE) ||
+                hasAlignment(editor)) {
                 return true;
             }
         }

@@ -127,10 +127,12 @@ private slots:
     void on_actionFontIcon_triggered();
 
 
-    void on_actionTooldBar_triggered(bool checked);
-
     void on_actionAlignJustify_triggered();
 
+
+    void on_actionStatusBarHide_triggered(bool checked);
+
+    void on_actionTooldBar_triggered(bool checked);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -147,7 +149,7 @@ private:
     std::unique_ptr<TextSearcher> textSearcher;
     std::unique_ptr<TextFormatter> textFormatter;
 
-    InfoBar infoBar;
+    std::unique_ptr<InfoBar> infoBar;
 
 
 };

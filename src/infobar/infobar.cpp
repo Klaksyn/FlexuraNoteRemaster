@@ -2,43 +2,22 @@
 
 #include "../alerts/alerts.h"
 
-void InfoBar::setCurrentTab(int indexTab) {
-    currentIndex = indexTab;
-}
-int InfoBar::getCurrentIndexTab() const {
-    return currentIndex;
-}
-
-void InfoBar::changeIndexTab(int from, int to) {
-    TabInfo moved = tabsData.take(from);
-
-    if (from < to) {
-        // shift everything between from+1 and to one position to the left
-        for (int i = from + 1; i <= to; ++i) {
-            if (tabsData.contains(i)) {
-                tabsData.insert(i - 1, tabsData.take(i));
-            }
-        }
-    } else {
-        // shift everything between to and from-1 one position to the right
-        for (int i = from - 1; i >= to; --i) {
-            if (tabsData.contains(i)) {
-                tabsData.insert(i + 1, tabsData.take(i));
-            }
-        }
-    }
-
-    tabsData.insert(to, moved);
+InfoBar::InfoBar(HandleTabs* handleTabs, QLabel* pathL, QLabel* notifL, QLabel* lengthLinesL,
+                 QLabel* lnColPosL, QLabel* zoomL, QLabel* encL) {
+    this->handleTabs = handleTabs;
+    pathLabel = pathL;
+    notificationLabel = notifL;
+    lengthLinesL = lengthLinesL;
+    lnColPosLabel = lnColPosL;
+    zoomLabel = zoomLabel;
+    encodingLabel = encL;
 }
 
-void InfoBar::setPath(const QString& path, int indexTab) {
-    tabsData[indexTab].path = path;
+void InfoBar::setPath(const QString& path) {
+    tabsData[handleTabs->getIndexCurrentTab()].path = path;
 }
-QString InfoBar::getPath(int indexTab) {
-    return tabsData.value(indexTab).path;
-}
-QString InfoBar::getCurrentTabPath() {
-    return tabsData.value(this->currentIndex).path;
+QString InfoBar::getPath() {
+    return tabsData.value(handleTabs->getIndexCurrentTab()).path;
 }
 void InfoBar::clearPath(int index) {
 
@@ -54,9 +33,9 @@ void InfoBar::clearPath(int index) {
     }
 }
 
-void InfoBar::setNotification(const QString &notif, int indexTab) {
-    tabsData[indexTab].notification = notif;
+void InfoBar::setNotification(const QString &notif) {
+    notificationLabel->setText(notif);
 }
-QString InfoBar::getNotification(int indexTab) {
-    return tabsData.value(indexTab).notification;
+QString InfoBar::getNotification() {
+    return notificationLabel->text();
 }

@@ -36,8 +36,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     ui->tabWidget->setTabsClosable(true);
 
-    handleTabs = std::make_unique<HandleTabs>(ui->tabWidget, &infoBar);
-    fs = std::make_unique<FS>(this, handleTabs.get(), &infoBar);
+    handleTabs = std::make_unique<HandleTabs>(ui->tabWidget, infoBar.get());
+    infoBar = std::make_unique<InfoBar>(handleTabs.get(), ui->pathLabel, ui->notificationLabel, ui->lengthLinesLabel, ui->LnColPosLabel,
+                                        ui->zoomLabel, ui->encodingLabel);
+    fs = std::make_unique<FS>(this, handleTabs.get(), infoBar.get());
     textFormatter = std::make_unique<TextFormatter>();
 
     Alerts::setDefaultParent(this);
@@ -59,6 +61,11 @@ MainWindow::MainWindow(QWidget *parent)
 
     // setting status bar
     ui->statusBar->addPermanentWidget(ui->pathLabel, 1);
+    ui->statusBar->addPermanentWidget(ui->notificationLabel, 2);
+    ui->statusBar->addPermanentWidget(ui->lengthLinesLabel, 3);
+    ui->statusBar->addPermanentWidget(ui->LnColPosLabel, 4);
+    ui->statusBar->addPermanentWidget(ui->zoomLabel, 5);
+    ui->statusBar->addPermanentWidget(ui->encodingLabel, 6);
 
     //-----------------------------------------------------------
     // search menu
@@ -366,11 +373,18 @@ void MainWindow::onTogleMarkdownView(bool showRawCode) {
 }
 
 
-
 void MainWindow::on_actionTooldBar_triggered(bool checked)
 {
     if (checked) ui->toolBar->hide();
     else ui->toolBar->show();
+}
+
+
+// Status Bar
+void MainWindow::on_actionStatusBarHide_triggered(bool checked)
+{
+    if (checked) ui->statusBar->hide();
+    else ui->statusBar->show();
 }
 
 
@@ -390,8 +404,7 @@ void MainWindow::on_actionClose_the_window_triggered() {
 }
 
 void MainWindow::onTabChanged(int indexTab) {
-    infoBar.setCurrentTab(indexTab);
-    ui->pathLabel->setText(infoBar.getCurrentTabPath());
+    ui->pathLabel->setText(infoBar->getPath());
 
     textFormatter->setEditor(handleTabs->getCurrentEditor());
     textSearcher->setEditor(handleTabs->getCurrentEditor());
@@ -420,7 +433,7 @@ void MainWindow::onTabChanged(int indexTab) {
 }
 
 void MainWindow::onTabMoved(int from, int to) {
-    infoBar.changeIndexTab(from, to);
+
 }
 
 //==========================================================
@@ -446,7 +459,7 @@ void MainWindow::on_actionNewFileIcon_triggered() {
 
 void MainWindow::on_actionOpen_triggered() {
     fs->openFile();
-    ui->pathLabel->setText(infoBar.getCurrentTabPath());
+    ui->pathLabel->setText(infoBar->getPath());
 }
 void MainWindow::on_actionOpenFileIcon_triggered() {
     on_actionOpen_triggered();
@@ -462,7 +475,7 @@ void MainWindow ::on_actionSaveFileIcon_triggered() {
 
 void MainWindow::on_actionSave_as_triggered() {
     fs->saveAsFile();
-    ui->pathLabel->setText(infoBar.getCurrentTabPath());
+    ui->pathLabel->setText(infoBar->getPath());
 }
 void MainWindow::on_actionSaveAsFileIcon_triggered() {
     on_actionSave_as_triggered();
@@ -728,7 +741,4 @@ void MainWindow::on_actionAddLink_triggered()
     addLinkDialog->setEditor(editor);
     addLinkDialog->open();
 }
-
-
-
 

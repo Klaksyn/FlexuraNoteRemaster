@@ -28,7 +28,7 @@ void FS::setRawMode(bool isRawMode) {
 //==========================================================
 void FS::openFile() {
     QString filePath = QFileDialog::getOpenFileName(parent,
-                    "open text file","","Text files(*.txt);;Markdown files(*.md);;"
+                    "open text file","","Text files(*.txt);;Markdown files(*.md);;Html files(*.html);;"
                                                     "All files(*)");
 
     if (filePath.isEmpty())
@@ -43,7 +43,7 @@ void FS::openFile() {
 
     handleTabs->setNameTab(currentIndexTab, fileName);
 
-    infoBar->setPath(FileUtils::shortenPath(filePath), currentIndexTab);
+    infoBar->setPath(FileUtils::shortenPath(filePath));
     setFullPath(handleTabs->getIndexCurrentTab(), filePath);
 }
 
@@ -88,11 +88,19 @@ void FS::openInFileExplorer(const QString &filePath) {
 //                          Save
 //==========================================================
 void FS::saveFile() {
+    bool hasFormating = FileUtils::hasFormating(handleTabs->getCurrentEditor());
     QString text = handleTabs->getCurrentEditor()->toPlainText();
-    QString currentPath = infoBar->getPath(handleTabs->getIndexCurrentTab());
+    QString currentPath = infoBar->getPath();
 
     if (currentPath == "none") {
         saveAsFile();
+        return;
+    }
+
+    if (hasFormating) {
+        Alerts::warning("Save file", "File not saved! This file contains formatting that isn't supported in plain text (.txt) files. "
+                                     "We recommend saving it as a Markdown (.md) file instead.");
+        infoBar->setNotification("File not saved! Try saving in another format.");
         return;
     }
 
@@ -161,9 +169,9 @@ void FS::saveHtmlFile(const QString& filePath) {
 }
 
 void FS::saveAsFile() {
-    bool hasFormatting = FileUtils::hasFormating(handleTabs->getCurrentEditor());
+    bool hasFormating = FileUtils::hasFormating(handleTabs->getCurrentEditor());
 
-    if (hasFormatting) {
+    if (hasFormating) {
         Alerts::warning("Save file", "This file contains formatting that isn't supported in plain text (.txt) files. "
                                      "We recommend saving it as a Markdown (.md) file instead.");
     }
@@ -171,13 +179,13 @@ void FS::saveAsFile() {
     QString text = handleTabs->getCurrentEditor()->toPlainText();
 
     QString filePath;
-    if (hasFormatting) {
+    if (hasFormating) {
         filePath = QFileDialog::getSaveFileName(parent,
-                    "save text file", "", "Markdown files(*.md);;Text files(*.txt);;"
+                    "save text file", "", "Markdown files(*.md);;Text files(*.txt);;Html files(*.html);;"
                     "All files(*)");
     } else {
         filePath = QFileDialog::getSaveFileName(parent,
-                    "save text file", "", "Text files(*.txt);;Markdown files(*.md);;"
+                    "save text file", "", "Text files(*.txt);;Markdown files(*.md);;Html files(*.html);;"
                     "All files(*)");
     }
 
@@ -201,7 +209,7 @@ void FS::saveAsFile() {
     }
 
     handleTabs->setNameTab(handleTabs->getIndexCurrentTab(), FileUtils::getFileName(filePath));
-    infoBar->setPath(filePath, handleTabs->getIndexCurrentTab());
+    infoBar->setPath(filePath);
     setFullPath(handleTabs->getIndexCurrentTab(), filePath);
 }
 

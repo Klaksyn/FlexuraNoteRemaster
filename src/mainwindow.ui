@@ -195,13 +195,6 @@
       </layout>
      </widget>
     </item>
-    <item>
-     <widget class="QLabel" name="pathLabel">
-      <property name="text">
-       <string>none</string>
-      </property>
-     </widget>
-    </item>
    </layout>
   </widget>
   <widget class="QMenuBar" name="menubar">
@@ -277,10 +270,17 @@
      <addaction name="actionhtml_code"/>
      <addaction name="actionmarkdown_code"/>
     </widget>
+    <widget class="QMenu" name="menuStatus_bar">
+     <property name="title">
+      <string>Status bar</string>
+     </property>
+     <addaction name="actionStatusBarHide"/>
+     <addaction name="actionAuto_clear_notification"/>
+    </widget>
     <addaction name="actionLine_break"/>
     <addaction name="actionAuto_save"/>
     <addaction name="actionTooldBar"/>
-    <addaction name="actionSatus_bar"/>
+    <addaction name="menuStatus_bar"/>
     <addaction name="menuTheme"/>
     <addaction name="separator"/>
     <addaction name="actionZoom_reset"/>
@@ -340,7 +340,38 @@
    <addaction name="actionReduceIcon"/>
    <addaction name="actionInfoIcon"/>
   </widget>
-  <widget class="QStatusBar" name="statusBar"/>
+  <widget class="QStatusBar" name="statusBar">
+   <widget class="QLabel" name="pathLabel">
+    <property name="text">
+     <string>No File</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="notificationLabel">
+    <property name="text">
+     <string>notifications: none</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="lengthLinesLabel">
+    <property name="text">
+     <string>length: 0 lines: 0</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="LnColPosLabel">
+    <property name="text">
+     <string>Ln: 0 Col: 0 Pos: 0</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="zoomLabel">
+    <property name="text">
+     <string>zoom: 100%</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="encodingLabel">
+    <property name="text">
+     <string>encoding: none</string>
+    </property>
+   </widget>
+  </widget>
   <action name="actionNew_Tab">
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::WindowNew"/>
@@ -973,7 +1004,7 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>ToolBar</string>
+    <string>Tool bar</string>
    </property>
   </action>
   <action name="actionRU">
@@ -1064,6 +1095,22 @@
    </property>
    <property name="menuRole">
     <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionStatusBarHide">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>hide</string>
+   </property>
+  </action>
+  <action name="actionAuto_clear_notification">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>auto clear notification</string>
    </property>
   </action>
  </widget>
