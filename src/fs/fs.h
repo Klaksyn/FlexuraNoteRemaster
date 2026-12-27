@@ -26,7 +26,7 @@ public:
     void openInFileExplorer(const QString& filePath);
 
     QString getFullPath(int currentTab);
-    QString toMarkdownWithAlignment(QTextDocument* doc);
+    QString toMarkdownWithFormatting(QTextDocument* doc);
 
 
 protected:

@@ -142,7 +142,7 @@ void FS::saveMarkdownFile(const QString& filePath) {
     }
 
     QTextStream out(&file);
-    out << toMarkdownWithAlignment(editor->document());
+    out << toMarkdownWithFormatting(editor->document());
 
     file.close();
 }
@@ -213,25 +213,31 @@ void FS::saveAsFile() {
     setFullPath(handleTabs->getIndexCurrentTab(), filePath);
 }
 
-QString FS::toMarkdownWithAlignment(QTextDocument* doc) {
+//==========================================================
+//               Formatting different style to md
+//==========================================================
+QString FS::toMarkdownWithFormatting(QTextDocument* doc) {
     if (!doc) return "";
 
     QStringList outputBlocks;
 
     for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
-        // Copy this single block into a temporary QTextDocument
         QTextDocument tempDoc;
         QTextCursor tempCursor(&tempDoc);
 
-        // Preserve block properties
         QTextBlockFormat blockFmt = block.blockFormat();
         tempCursor.setBlockFormat(blockFmt);
 
-        // Copy all styled text fragments
+        bool hasCustomColor = false;
+
         for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
             QTextFragment frag = it.fragment();
             if (frag.isValid()) {
-                tempCursor.insertText(frag.text(), frag.charFormat());
+                QTextCharFormat charFmt = frag.charFormat();
+                if (charFmt.hasProperty(QTextFormat::ForegroundBrush)) {
+                    hasCustomColor = true;
+                }
+                tempCursor.insertText(frag.text(), charFmt);
             }
         }
 
@@ -245,31 +251,43 @@ QString FS::toMarkdownWithAlignment(QTextDocument* doc) {
             alignStr = "justify";
         }
 
-        if (!alignStr.isEmpty()) {
-            int heading = blockFmt.headingLevel();
-            QString tag = (heading >= 1 && heading <= 6)
-                              ? QString("h%1").arg(heading)
-                              : "p";
+        int heading = blockFmt.headingLevel();
+        QString tag = (heading >= 1 && heading <= 6)
+                          ? QString("h%1").arg(heading)
+                          : "p";
 
-            // Extract inner HTML of the single block so bold/italic/links also survive
+        // Helper lambda to extract clean inner HTML (which preserves <span style="color:...">)
+        auto extractInnerHtml = [&]() -> QString {
             QString html = tempDoc.toHtml();
             QRegularExpression bodyRx("<body[^>]*>(.*)</body>", QRegularExpression::DotMatchesEverythingOption);
             QRegularExpressionMatch match = bodyRx.match(html);
             QString inner = match.hasMatch() ? match.captured(1).trimmed() : block.text().toHtmlEscaped();
 
-            // Strip Qt's outer <p ...> or <h1 ...> wrapper so we can apply clean align="..."
             inner.remove(QRegularExpression("^<(p|h[1-6])[^>]*>"));
             inner.remove(QRegularExpression("</(p|h[1-6])>$"));
+            return inner;
+        };
 
-            outputBlocks << QString("<%1 align=\"%2\">%3</%1>").arg(tag, alignStr, inner);
+        if (!alignStr.isEmpty()) {
+            // Aligned block: preserves both alignment and any inline colors
+            outputBlocks << QString("<%1 align=\"%2\">%3</%1>")
+                                .arg(tag, alignStr, extractInnerHtml());
+        } else if (hasCustomColor) {
+            // Left-aligned block WITH color: keep HTML spans so colors aren't stripped
+            if (heading >= 1 && heading <= 6) {
+                outputBlocks << QString("%1 %2").arg(QString(heading, '#'), extractInnerHtml());
+            } else {
+                outputBlocks << extractInnerHtml();
+            }
         } else {
-            // Normal left-aligned block: pure Markdown
+            // Plain left-aligned block without colors: pure Markdown
             outputBlocks << tempDoc.toMarkdown().trimmed();
         }
     }
 
     return outputBlocks.join("\n\n");
 }
+
 
 //==========================================================
 //                          Full Path

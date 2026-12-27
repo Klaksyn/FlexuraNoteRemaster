@@ -39,6 +39,7 @@ MainWindow::MainWindow(QWidget *parent)
     handleTabs = std::make_unique<HandleTabs>(ui->tabWidget, infoBar.get());
     infoBar = std::make_unique<InfoBar>(handleTabs.get(), ui->pathLabel, ui->notificationLabel, ui->lengthLinesLabel, ui->LnColPosLabel,
                                         ui->zoomLabel, ui->encodingLabel);
+    textColor = std::make_unique<TextColor>();
     fs = std::make_unique<FS>(this, handleTabs.get(), infoBar.get());
     textFormatter = std::make_unique<TextFormatter>();
 
@@ -91,6 +92,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     textSearcher->setEditor(handleTabs->getCurrentEditor());
     textFormatter->setEditor(handleTabs->getCurrentEditor());
+    textColor->setEditor(handleTabs->getCurrentEditor());
 
     // getting the zoom value at startup
     textFormatter->setZoom(JSON::getValueFromSetting("zoom").toInt());
@@ -354,7 +356,7 @@ void MainWindow::onTogleMarkdownView(bool showRawCode) {
         return;
     }
 
-    QString rawMarkdown = showRawCode ? fs->toMarkdownWithAlignment(editor->document()) : editor->toPlainText();
+    QString rawMarkdown = showRawCode ? fs->toMarkdownWithFormatting(editor->document()) : editor->toPlainText();
 
     editor->clear();
     editor->setCurrentCharFormat(QTextCharFormat());
@@ -387,6 +389,14 @@ void MainWindow::on_actionStatusBarHide_triggered(bool checked)
     else ui->statusBar->show();
 }
 
+// color
+// change color
+void MainWindow::on_actionchangeColorText_triggered()
+{
+    QColor color = QColorDialog::getColor(Qt::white, this, "Choose color");
+    textColor->changeColor(color);
+}
+
 
 //==========================================================
 //                          Tabs
@@ -407,6 +417,7 @@ void MainWindow::onTabChanged(int indexTab) {
     ui->pathLabel->setText(infoBar->getPath());
 
     textFormatter->setEditor(handleTabs->getCurrentEditor());
+    textColor->setEditor(handleTabs->getCurrentEditor());
     textSearcher->setEditor(handleTabs->getCurrentEditor());
 
     QTextEdit* editor = handleTabs->getCurrentEditor();
@@ -741,4 +752,7 @@ void MainWindow::on_actionAddLink_triggered()
     addLinkDialog->setEditor(editor);
     addLinkDialog->open();
 }
+
+
+
 

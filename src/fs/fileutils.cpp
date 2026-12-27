@@ -94,6 +94,33 @@ bool FileUtils::hasAlignment(QTextEdit* editor) {
     return false;
 }
 
+bool FileUtils::hasCustomColor(QTextEdit *editor) {
+    if (!editor) return false;
+
+    QTextDocument* doc = editor->document();
+
+    for (QTextBlock block = doc->begin(); block.isValid(); block = block.next()) {
+        QTextDocument tempDoc;
+        QTextCursor tempCursor(&tempDoc);
+
+        QTextBlockFormat blockFmt = block.blockFormat();
+        tempCursor.setBlockFormat(blockFmt);
+
+        for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+            QTextFragment frag = it.fragment();
+            if (frag.isValid()) {
+                QTextCharFormat charFmt = frag.charFormat();
+                if (charFmt.hasProperty(QTextFormat::ForegroundBrush)) {
+                    return true;
+                }
+                tempCursor.insertText(frag.text(), charFmt);
+            }
+        }
+    }
+
+    return false;
+}
+
 bool FileUtils::hasFormating(QTextEdit* editor) {
     if (!editor) return false;
 
@@ -124,7 +151,8 @@ bool FileUtils::hasFormating(QTextEdit* editor) {
                 charFmt.property(QTextFormat::FontSizeAdjustment).toInt() != 0 ||
                 (charFmt.hasProperty(QTextFormat::FontPointSize) &&
                 charFmt.fontPointSize() != DEFAULT_POINT_SIZE) ||
-                hasAlignment(editor)) {
+                hasAlignment(editor) ||
+                hasCustomColor(editor)) {
                 return true;
             }
         }
@@ -132,4 +160,3 @@ bool FileUtils::hasFormating(QTextEdit* editor) {
 
     return false;
 }
-

@@ -52,6 +52,7 @@ public:
     void toSubsection();
     void toMainText();
 
+
 private:
     bool isTextEditSet();
 

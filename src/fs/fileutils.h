@@ -11,4 +11,5 @@ namespace FileUtils {
 
     bool hasFormating(QTextEdit* editor);
     bool hasAlignment(QTextEdit* editor);
+    bool hasCustomColor(QTextEdit* editor);
 }

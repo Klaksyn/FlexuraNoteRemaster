@@ -74,6 +74,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         src/text/textformatter.h src/text/textformatter.cpp
         src/link/addlinkdialog.h src/link/addlinkdialog.cpp src/link/addlinkdialog.ui
         src/cursor/cursor.h src/cursor/cursor.cpp
+        src/text/textcolor.h src/text/textcolor.cpp
 
 
     )

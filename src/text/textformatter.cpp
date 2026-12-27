@@ -277,5 +277,3 @@ void TextFormatter::toMainText() {
 
     setHeadingLevel(0);
 }
-
-
