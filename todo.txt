@@ -4,6 +4,5 @@ todo:
                      * ...     2 ...
 
     in info to write: thnk svg4
-    change color and hightlight text use html tags
     finish status bar
     multi cursor

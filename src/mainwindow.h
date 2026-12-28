@@ -137,11 +137,14 @@ private slots:
 
     void on_actionchangeColorText_triggered();
 
+    void on_actionchangeHighligtColor_triggered();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool keyPressEvent(QObject *watched, QKeyEvent *event);
     void onTogleMarkdownView(bool showRawCode);
     void onTogleHtmlView(bool showRawCode);
+    void updateFontFamilyDisplay();
 
 private:
     Ui::MainWindow *ui;

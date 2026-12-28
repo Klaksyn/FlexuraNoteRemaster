@@ -2,15 +2,18 @@
 
 #include "../alerts/alerts.h"
 
-InfoBar::InfoBar(HandleTabs* handleTabs, QLabel* pathL, QLabel* notifL, QLabel* lengthLinesL,
+InfoBar::InfoBar(QLabel* pathL, QLabel* notifL, QLabel* lengthLinesL,
                  QLabel* lnColPosL, QLabel* zoomL, QLabel* encL) {
-    this->handleTabs = handleTabs;
     pathLabel = pathL;
     notificationLabel = notifL;
     lengthLinesL = lengthLinesL;
     lnColPosLabel = lnColPosL;
     zoomLabel = zoomLabel;
     encodingLabel = encL;
+}
+
+void InfoBar::setHandleTabs(HandleTabs *handleTabs) {
+    this->handleTabs = handleTabs;
 }
 
 void InfoBar::setPath(const QString& path) {

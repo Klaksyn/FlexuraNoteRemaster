@@ -4,15 +4,11 @@
 
 #include "../alerts/alerts.h"
 #include "../log/log.h"
+#include "../cursor/cursor.h"
 
 
 void TextColor::setEditor(QTextEdit* editor) {
     m_textEdit = editor;
-}
-
-bool TextColor::hadSelection() {
-    QTextCursor cursor = m_textEdit->textCursor();
-    return cursor.hasSelection();
 }
 
 bool TextColor::isSetTextEdit() {
@@ -30,8 +26,7 @@ void TextColor::changeColor(const QColor& color) {
 
     QTextCursor cursor = m_textEdit->textCursor();
 
-
-    if (!hadSelection()) {
+    if (!Cursor::hadSelection(cursor)) {
         cursor.select(QTextCursor::Document);
     }
 
@@ -39,11 +34,31 @@ void TextColor::changeColor(const QColor& color) {
     fmt.setForeground(color);
     cursor.mergeCharFormat(fmt);
 
-    if (hadSelection()) {
+    if (Cursor::hadSelection(cursor)) {
         m_textEdit->setTextCursor(cursor);
     } else {
         m_textEdit->mergeCurrentCharFormat(fmt);
     }
+}
+
+void TextColor::changeHighligher(const QColor &color) {
+
+    if (!isSetTextEdit() || !color.isValid()) return;
+
+    QTextCursor cursor = m_textEdit->textCursor();
 
 
+    if (!Cursor::hadSelection(cursor)) {
+        cursor.select(QTextCursor::Document);
+    }
+
+    QTextCharFormat fmt;
+    fmt.setBackground(color);
+    cursor.mergeCharFormat(fmt);
+
+    if (Cursor::hadSelection(cursor)) {
+        m_textEdit->setTextCursor(cursor);
+    } else {
+        m_textEdit->mergeCurrentCharFormat(fmt);
+    }
 }

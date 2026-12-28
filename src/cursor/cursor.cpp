@@ -44,3 +44,7 @@ QTextCursor Cursor::expandFullLink(QTextCursor cursor) {
 
     return cursor;
 }
+
+bool Cursor::hadSelection(QTextCursor cursor) {
+    return cursor.hasSelection();
+}

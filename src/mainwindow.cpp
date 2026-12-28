@@ -36,9 +36,11 @@ MainWindow::MainWindow(QWidget *parent)
 
     ui->tabWidget->setTabsClosable(true);
 
-    handleTabs = std::make_unique<HandleTabs>(ui->tabWidget, infoBar.get());
-    infoBar = std::make_unique<InfoBar>(handleTabs.get(), ui->pathLabel, ui->notificationLabel, ui->lengthLinesLabel, ui->LnColPosLabel,
+    infoBar = std::make_unique<InfoBar>(ui->pathLabel, ui->notificationLabel, ui->lengthLinesLabel, ui->LnColPosLabel,
                                         ui->zoomLabel, ui->encodingLabel);
+    handleTabs = std::make_unique<HandleTabs>(ui->tabWidget, infoBar.get());
+    infoBar->setHandleTabs(handleTabs.get());
+
     textColor = std::make_unique<TextColor>();
     fs = std::make_unique<FS>(this, handleTabs.get(), infoBar.get());
     textFormatter = std::make_unique<TextFormatter>();
@@ -192,6 +194,10 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->fontComboBox, &QFontComboBox::currentFontChanged, this, [this](const QFont& font){
         textFormatter->setFontFamily(font.family());
     });
+    connect(textEdit, &QTextEdit::selectionChanged,
+            this, &MainWindow::updateFontFamilyDisplay);
+    connect(textEdit, &QTextEdit::cursorPositionChanged,
+            this, &MainWindow::updateFontFamilyDisplay);
 
     //==================
     // link
@@ -345,6 +351,23 @@ bool MainWindow::keyPressEvent(QObject *watched, QKeyEvent *event) {
     return QMainWindow::eventFilter(watched, event);
 }
 
+void MainWindow::updateFontFamilyDisplay() {
+    QTextCharFormat fmt = handleTabs->getCurrentEditor()->textCursor().charFormat();
+    QStringList families = fmt.fontFamilies().toStringList();
+    QString family;
+
+    if (!families.isEmpty()) {
+        family = families.first();
+    } else {
+        family = fmt.font().family();
+    }
+
+    if (!ui->fontComboBox->isHidden()) {
+        QSignalBlocker blocker(ui->fontComboBox);
+        ui->fontComboBox->setCurrentFont(QFont(family));
+    }
+}
+
 //==========================================================
 //                          Tool Bar
 //==========================================================
@@ -393,8 +416,18 @@ void MainWindow::on_actionStatusBarHide_triggered(bool checked)
 // change color
 void MainWindow::on_actionchangeColorText_triggered()
 {
+    if (!handleTabs->getCurrentEditor()) return;
+
     QColor color = QColorDialog::getColor(Qt::white, this, "Choose color");
     textColor->changeColor(color);
+}
+// highlight
+void MainWindow::on_actionchangeHighligtColor_triggered()
+{
+    if (!handleTabs->getCurrentEditor()) return;
+
+    QColor color = QColorDialog::getColor(Qt::white, this, "Choose color");
+    textColor->changeHighligher(color);
 }
 
 
@@ -414,6 +447,8 @@ void MainWindow::on_actionClose_the_window_triggered() {
 }
 
 void MainWindow::onTabChanged(int indexTab) {
+    textEdit = handleTabs->getCurrentEditor();
+
     ui->pathLabel->setText(infoBar->getPath());
 
     textFormatter->setEditor(handleTabs->getCurrentEditor());
@@ -752,7 +787,4 @@ void MainWindow::on_actionAddLink_triggered()
     addLinkDialog->setEditor(editor);
     addLinkDialog->open();
 }
-
-
-
 

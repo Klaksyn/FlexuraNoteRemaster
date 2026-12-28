@@ -97,7 +97,7 @@ void FS::saveFile() {
         return;
     }
 
-    if (hasFormating) {
+    if (hasFormating && FileUtils::getFileExtension(currentPath) == "txt") {
         Alerts::warning("Save file", "File not saved! This file contains formatting that isn't supported in plain text (.txt) files. "
                                      "We recommend saving it as a Markdown (.md) file instead.");
         infoBar->setNotification("File not saved! Try saving in another format.");
@@ -111,6 +111,7 @@ void FS::saveFile() {
     }
 
     QString ext = FileUtils::getFileExtension(currentPath);
+    infoBar->setNotification("File saved successfully!");
     if (ext == "md" || ext == "markdown" && !m_isRawMode) {
         saveMarkdownFile(currentPath);
         return;
@@ -209,6 +210,7 @@ void FS::saveAsFile() {
     }
 
     handleTabs->setNameTab(handleTabs->getIndexCurrentTab(), FileUtils::getFileName(filePath));
+    infoBar->setNotification("File saved successfully!");
     infoBar->setPath(filePath);
     setFullPath(handleTabs->getIndexCurrentTab(), filePath);
 }

@@ -23,9 +23,10 @@ struct TabInfo {
 class InfoBar
 {
 public:
-    explicit InfoBar(HandleTabs* handleTabs, QLabel* pathL, QLabel* notifL, QLabel* lengthLinesL,
+    explicit InfoBar(QLabel* pathL, QLabel* notifL, QLabel* lengthLinesL,
                      QLabel* lnColPosL, QLabel* zoomL, QLabel* encL);
 
+    void setHandleTabs(HandleTabs* handleTabs);
     void setCurrentTab(int indexTab);
     int getCurrentIndexTab() const;
 
