@@ -149,20 +149,33 @@ MainWindow::MainWindow(QWidget *parent)
     //==================
     // zoom
     //==================
+    auto updateZoom = [this](int delta) {
+        if (delta > 0) textFormatter->zoomIn(delta);
+        else if (delta < 0) textFormatter->zoomOut(-delta);
+        else textFormatter->zoomReset();
+
+        JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());
+        infoBar->setZoom(textFormatter->getCurrentZoomValue());
+    };
+
     QShortcut* zoomInShortCutOne = new QShortcut(QKeySequence::ZoomIn, this);
     QShortcut* zoomInShortCutTwo = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Equal), this);
-    connect(zoomInShortCutOne, &QShortcut::activated, this, [this]() { textFormatter->zoomIn(2);
-            JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
-    connect(zoomInShortCutTwo, &QShortcut::activated, this, [this]() { textFormatter->zoomIn(2);
-            JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
+    connect(zoomInShortCutOne, &QShortcut::activated, this, [updateZoom]() {
+            updateZoom(2);
+    });
+    connect(zoomInShortCutTwo, &QShortcut::activated, this, [updateZoom]() {
+            updateZoom(2);
+    });
 
     QShortcut* zoomOutShortCut = new QShortcut(QKeySequence::ZoomOut, this);
-    connect(zoomOutShortCut, &QShortcut::activated, this, [this]() { textFormatter->zoomOut(2);
-            JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
+    connect(zoomOutShortCut, &QShortcut::activated, this, [updateZoom]() {
+            updateZoom(-2);
+    });
 
     QShortcut* zoomResetShortCut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_0), this);
-    connect(zoomResetShortCut, &QShortcut::activated, this, [this]() { textFormatter->zoomReset();
-            JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());    });
+    connect(zoomResetShortCut, &QShortcut::activated, this, [updateZoom]() {
+            updateZoom(0);
+    });
 
     //==================
     // tabs
@@ -434,7 +447,18 @@ void MainWindow::on_actionchangeHighligtColor_triggered()
 void MainWindow::on_actionReset_text_settings_triggered()
 {
     auto* editor = handleTabs->getCurrentEditor();
-    const auto defaultFont = QApplication::font();
+    auto defaultFont = QApplication::font();
+    auto cursor = editor->textCursor();
+
+    const bool resetWholeDoc = !cursor.hasSelection();
+
+    if (resetWholeDoc) {
+        if (!Alerts::questYesOrNo("Reset full text formatting",
+                                 "Are you sure you want to reset all text formatting?")) {
+            return;
+        }
+        cursor.select(QTextCursor::Document);
+    }
 
     if (!editor) return;
 
@@ -449,22 +473,26 @@ void MainWindow::on_actionReset_text_settings_triggered()
     ui->actionmarkdown_code->setChecked(false);
     ui->actionhtml_code->setChecked(false);
 
-    QTextCursor cursor = editor->textCursor();
-    if (!cursor.hasSelection()) {
-        Alerts::info("Reset text format", "please select the text!");
-            return;
+    QTextCharFormat cleanFmt;
+    cleanFmt.setFontFamilies({QApplication::font().family()});
+    cleanFmt.setFontWeight(QFont::Normal);
+    cleanFmt.setFontItalic(false);
+    cleanFmt.setFontUnderline(false);
+    cleanFmt.setFontStrikeOut(false);
+    cleanFmt.setProperty(QTextFormat::FontSizeAdjustment, 0);
+    cleanFmt.clearForeground();
+    cleanFmt.clearBackground();
+
+    cursor.setCharFormat(cleanFmt);
+
+    QTextBlockFormat blockFmt;
+    blockFmt.setAlignment(Qt::AlignLeft);
+    blockFmt.setHeadingLevel(-1);
+    cursor.setBlockFormat(blockFmt);
+
+    if (resetWholeDoc) {
+        cursor.clearSelection();
     }
-
-    QTextCharFormat defaultCharFmt;
-    defaultCharFmt.setFont(defaultFont);
-    defaultCharFmt.clearForeground();
-    defaultCharFmt.clearBackground();
-
-    cursor.mergeCharFormat(defaultCharFmt);
-
-    QTextBlockFormat defaultBlockFormat;
-    defaultBlockFormat.setAlignment(Qt::AlignLeft);
-    cursor.setBlockFormat(defaultBlockFormat);
 
     editor->setTextCursor(cursor);
     editor->setFocus();

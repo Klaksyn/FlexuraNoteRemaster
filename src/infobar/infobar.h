@@ -27,36 +27,36 @@ public:
                      QLabel* lnColPosL, QLabel* zoomL, QLabel* encL);
 
     void setHandleTabs(HandleTabs* handleTabs);
-    void setCurrentTab(int indexTab);
+    void setCurrentTab();
     int getCurrentIndexTab() const;
 
     void setPath(const QString& path);
     QString getPath();
-    void clearPath(int indexTab);
+    void clearPath(int index);
 
     void setNotification(const QString& notif);
     QString getNotification();
 
     void setEncoding(const QString& enc);
-    QString getEncoding(int indexTab);
+    QString getEncoding();
 
     void setLength(int length);
-    int getLength(int indexTab);
+    int getLength();
 
     void setLines(int lines);
-    int getLines(int indexTab);
+    int getLines();
 
     void setLn(int ln);
-    int getLn(int indexTab);
+    int getLn();
 
     void setCol(int col);
-    int getCol(int indexTab);
+    int getCol();
 
     void setPos(int pos);
-    int getPos(int indexTab);
+    int getPos();
 
     void setZoom(int zoom);
-    int getZoom(int indexTab);
+    QString getZoom();
 
 private:
     HandleTabs* handleTabs;

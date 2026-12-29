@@ -42,3 +42,10 @@ void InfoBar::setNotification(const QString &notif) {
 QString InfoBar::getNotification() {
     return notificationLabel->text();
 }
+
+void InfoBar::setZoom(int zoom) {
+    zoomLabel->setText("zoom: " + QString::number(zoom));
+}
+QString InfoBar::getZoom() {
+    return zoomLabel->text();
+}
