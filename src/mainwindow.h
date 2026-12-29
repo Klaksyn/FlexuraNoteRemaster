@@ -139,6 +139,8 @@ private slots:
 
     void on_actionchangeHighligtColor_triggered();
 
+    void on_actionReset_text_settings_triggered();
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool keyPressEvent(QObject *watched, QKeyEvent *event);

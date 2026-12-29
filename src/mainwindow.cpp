@@ -430,6 +430,47 @@ void MainWindow::on_actionchangeHighligtColor_triggered()
     textColor->changeHighligher(color);
 }
 
+// font
+void MainWindow::on_actionReset_text_settings_triggered()
+{
+    auto* editor = handleTabs->getCurrentEditor();
+    const auto defaultFont = QApplication::font();
+
+    if (!editor) return;
+
+    {
+        const QSignalBlocker blockFont(ui->fontComboBox);
+        const QSignalBlocker blockStyle(ui->fontStyleComboBox);
+
+        ui->fontComboBox->setCurrentFont(defaultFont);
+        ui->fontStyleComboBox->setCurrentIndex(0);
+    }
+
+    ui->actionmarkdown_code->setChecked(false);
+    ui->actionhtml_code->setChecked(false);
+
+    QTextCursor cursor = editor->textCursor();
+    if (!cursor.hasSelection()) {
+        Alerts::info("Reset text format", "please select the text!");
+            return;
+    }
+
+    QTextCharFormat defaultCharFmt;
+    defaultCharFmt.setFont(defaultFont);
+    defaultCharFmt.clearForeground();
+    defaultCharFmt.clearBackground();
+
+    cursor.mergeCharFormat(defaultCharFmt);
+
+    QTextBlockFormat defaultBlockFormat;
+    defaultBlockFormat.setAlignment(Qt::AlignLeft);
+    cursor.setBlockFormat(defaultBlockFormat);
+
+    editor->setTextCursor(cursor);
+    editor->setFocus();
+}
+
+
 
 //==========================================================
 //                          Tabs
@@ -787,4 +828,6 @@ void MainWindow::on_actionAddLink_triggered()
     addLinkDialog->setEditor(editor);
     addLinkDialog->open();
 }
+
+
 
