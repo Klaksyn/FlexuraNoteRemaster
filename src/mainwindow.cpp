@@ -63,12 +63,13 @@ MainWindow::MainWindow(QWidget *parent)
     ui->pathLabel->setCursor(Qt::PointingHandCursor);
 
     // setting status bar
-    ui->statusBar->addPermanentWidget(ui->pathLabel, 1);
-    ui->statusBar->addPermanentWidget(ui->notificationLabel, 2);
-    ui->statusBar->addPermanentWidget(ui->lengthLinesLabel, 3);
-    ui->statusBar->addPermanentWidget(ui->LnColPosLabel, 4);
-    ui->statusBar->addPermanentWidget(ui->zoomLabel, 5);
-    ui->statusBar->addPermanentWidget(ui->encodingLabel, 6);
+    statusBar()->addWidget(ui->pathLabel, 1);
+    statusBar()->addWidget(ui->notificationLabel, 1);
+
+    ui->statusBar->addPermanentWidget(ui->lengthLinesLabel, 1);
+    ui->statusBar->addPermanentWidget(ui->LnColPosLabel, 1);
+    ui->statusBar->addPermanentWidget(ui->zoomLabel, 1);
+    ui->statusBar->addPermanentWidget(ui->encodingLabel, 1);
 
     //-----------------------------------------------------------
     // search menu
@@ -95,9 +96,9 @@ MainWindow::MainWindow(QWidget *parent)
     textSearcher->setEditor(handleTabs->getCurrentEditor());
     textFormatter->setEditor(handleTabs->getCurrentEditor());
     textColor->setEditor(handleTabs->getCurrentEditor());
-
-    // getting the zoom value at startup
+    // setting zoom
     textFormatter->setZoom(JSON::getValueFromSetting("zoom").toInt());
+    infoBar->setZoom(JSON::getValueFromSetting("zoom").toInt());
 
     connect(searcherCtx.caseSensitiveAct, &QAction::toggled, this, highlightFoundTextSlot);
     connect(searcherCtx.wholeWordsAct, &QAction::toggled, this, highlightFoundTextSlot);
@@ -149,33 +150,13 @@ MainWindow::MainWindow(QWidget *parent)
     //==================
     // zoom
     //==================
-    auto updateZoom = [this](int delta) {
-        if (delta > 0) textFormatter->zoomIn(delta);
-        else if (delta < 0) textFormatter->zoomOut(-delta);
-        else textFormatter->zoomReset();
 
-        JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());
-        infoBar->setZoom(textFormatter->getCurrentZoomValue());
-    };
 
-    QShortcut* zoomInShortCutOne = new QShortcut(QKeySequence::ZoomIn, this);
-    QShortcut* zoomInShortCutTwo = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Equal), this);
-    connect(zoomInShortCutOne, &QShortcut::activated, this, [updateZoom]() {
-            updateZoom(2);
-    });
-    connect(zoomInShortCutTwo, &QShortcut::activated, this, [updateZoom]() {
-            updateZoom(2);
+    connect(textFormatter.get(), &TextFormatter::zoomChanged, this, [this](int zoom) {
+        JSON::saveDataToSetting("zoom", zoom);
+        infoBar->setZoom(textFormatter->getZoomPercent(zoom));
     });
 
-    QShortcut* zoomOutShortCut = new QShortcut(QKeySequence::ZoomOut, this);
-    connect(zoomOutShortCut, &QShortcut::activated, this, [updateZoom]() {
-            updateZoom(-2);
-    });
-
-    QShortcut* zoomResetShortCut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_0), this);
-    connect(zoomResetShortCut, &QShortcut::activated, this, [updateZoom]() {
-            updateZoom(0);
-    });
 
     //==================
     // tabs
@@ -300,10 +281,8 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
         if (wheelEvent->modifiers() & Qt::ControlModifier) {
             if (wheelEvent->angleDelta().y() > 0) {
                 textFormatter->zoomIn(1);
-                JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());
             } else if (wheelEvent->angleDelta().y() < 0) {
                 textFormatter->zoomOut(1);
-                JSON::saveDataToSetting("zoom", textFormatter->getCurrentZoomValue());
             }
 
             wheelEvent->accept();
@@ -531,8 +510,6 @@ void MainWindow::onTabChanged(int indexTab) {
 
     if (!editor->property("isSearchConnected").toBool()) {
         editor->setProperty("isSearchConnected", true);
-        editor->installEventFilter(this);
-        editor->viewport()->installEventFilter(this);
 
         connect(editor, &QTextEdit::textChanged, this, [this]() {
             textSearcher->highlighAllFoundText();

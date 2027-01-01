@@ -16,12 +16,14 @@ public:
     //helpers
     bool isTextSelected();
 
+    // zoom
     int getCurrentZoomValue();
     int stepForZoom(int range);
     void setZoom(int range);
     void zoomIn(int range);
     void zoomOut(int range);
     void zoomReset();
+    int getZoomPercent(int range) const;
 
     // styles
     void toggleBold();
@@ -52,6 +54,8 @@ public:
     void toSubsection();
     void toMainText();
 
+signals:
+    void zoomChanged(int zoomValue);
 
 private:
     bool isTextEditSet();

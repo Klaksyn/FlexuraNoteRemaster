@@ -3,14 +3,14 @@
 #include "../alerts/alerts.h"
 
 InfoBar::InfoBar(QLabel* pathL, QLabel* notifL, QLabel* lengthLinesL,
-                 QLabel* lnColPosL, QLabel* zoomL, QLabel* encL) {
-    pathLabel = pathL;
-    notificationLabel = notifL;
-    lengthLinesL = lengthLinesL;
-    lnColPosLabel = lnColPosL;
-    zoomLabel = zoomLabel;
-    encodingLabel = encL;
-}
+                 QLabel* lnColPosL, QLabel* zoomL, QLabel* encL) :
+    pathLabel(pathL),
+    notificationLabel(notifL),
+    lengthLinesLabel(lengthLinesL),
+    lnColPosLabel(lnColPosL),
+    zoomLabel(zoomL),
+    encodingLabel(encL)
+{}
 
 void InfoBar::setHandleTabs(HandleTabs *handleTabs) {
     this->handleTabs = handleTabs;
@@ -44,7 +44,7 @@ QString InfoBar::getNotification() {
 }
 
 void InfoBar::setZoom(int zoom) {
-    zoomLabel->setText("zoom: " + QString::number(zoom));
+    zoomLabel->setText("zoom: " + QString::number(zoom) + "%");
 }
 QString InfoBar::getZoom() {
     return zoomLabel->text();

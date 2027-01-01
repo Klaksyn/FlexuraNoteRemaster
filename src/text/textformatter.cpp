@@ -73,6 +73,7 @@ void TextFormatter::zoomIn(int range) {
 
     m_textEdit->zoomIn(stepForZoom(range));
 
+    emit zoomChanged(getCurrentZoomValue());
 }
 
 void TextFormatter::zoomOut(int range) {
@@ -80,6 +81,7 @@ void TextFormatter::zoomOut(int range) {
     if (getCurrentZoomValue() - stepForZoom(range) < MIN_ZOOM) return;
 
     m_textEdit->zoomOut(stepForZoom(range));
+    emit zoomChanged(getCurrentZoomValue());
 }
 
 void TextFormatter::zoomReset() {
@@ -87,6 +89,13 @@ void TextFormatter::zoomReset() {
 
     if (getCurrentZoomValue()) m_textEdit->zoomOut(getCurrentZoomValue());
     else m_textEdit->zoomIn(-getCurrentZoomValue());
+    emit zoomChanged(getCurrentZoomValue());
+}
+
+int TextFormatter::getZoomPercent(int range) const {
+    int clamped = std::clamp(range, MIN_ZOOM, MAX_ZOOM);
+
+    return qRound((clamped - MIN_ZOOM) * 100.0 / (MAX_ZOOM - MIN_ZOOM));
 }
 
 //==================================================
